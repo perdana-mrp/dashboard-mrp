@@ -215,8 +215,13 @@ const handle=a=>{const b=a.badCases||[];if(!b.length)return null;
  return Math.round(b.filter(x=>x.proper===true).length/b.length*1000)/10;};
 
 fetch('data.json').then(r=>r.json()).then(d=>{
- /* filter ke 14 agent roster saja */
- RAW=(d.agents||[]).filter(a=>ROSTER.indexOf(a.email)>=0);
+ /* filter roster — cocokkan fleksibel ke field apa pun (email/nama) */
+ const KEYS=ROSTER.map(r=>r.split('@')[0].toLowerCase());
+ const ALL=d.agents||[];
+ RAW=ALL.filter(a=>{const h=JSON.stringify(a).toLowerCase();
+   return KEYS.some(k=>h.indexOf(k)>=0);});
+ if(!RAW.length)RAW=ALL;
+
  $('live').textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
  $('srci').innerHTML=RAW.length+' agent · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
  [...new Set(RAW.map(a=>a.batch).filter(Boolean))].sort((x,y)=>x-y)
@@ -269,7 +274,7 @@ function chart(vals,labels){const W=420,H=130,p=22;
  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+
   '<line x1="'+p+'" y1="'+ty+'" x2="'+(W-8)+'" y2="'+ty+'" stroke="#16a34a" stroke-dasharray="4 4" stroke-width="1" opacity=".6"/>'+
   '<path d="'+d+'" fill="none" stroke="#ee4d2d" stroke-width="1.8"/>'+dot+
-  labels.map((l,i)=>i%2? '':'<text x="'+X(i).toFixed(0)+'" y="'+(H-4)+
+  labels.map((l,i)=>i%2?'':'<text x="'+X(i).toFixed(0)+'" y="'+(H-4)+
    '" font-size="7" fill="#8a8a8f" text-anchor="middle">'+l.replace(/^\d{4}-/,'')+'</text>').join('')+
   '</svg>';
 }
