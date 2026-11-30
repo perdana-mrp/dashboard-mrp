@@ -173,7 +173,7 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
  <div class="ft">Data auto-update dari spreadsheet · tim MRP</div>
 </main></div>
 <script>
-/* ===== ROSTER 14 AGENT (dari tab Dash CSAT) ===== */
+/* ===== ROSTER 14 AGENT ===== */
 const ROSTER=[
 'vadskismi.siwi@shopeemobile-external.com',
 'vadsmoh.achsan@shopeemobile-external.com',
@@ -190,6 +190,11 @@ const ROSTER=[
 'ugbmsatrio.syahreza@shopeemobile-external.com',
 'sssnugraeni.sulistyaningtyas@shopeemobile-external.com'
 ];
+/* normalisasi: buang prefix vendor + titik/spasi/underscore, jadi lowercase */
+const norm=s=>String(s||'').toLowerCase()
+ .replace(/@.*$/,'').replace(/^(vads|ugbm|sss|adts)/,'')
+ .replace(/[._\-\s]/g,'');
+const RKEYS=ROSTER.map(r=>norm(r));
 const T={CSAT:89,QA:95};
 let RAW=[],MODE='qa',PER=4,WK='';
 const $=i=>document.getElementById(i);
@@ -215,21 +220,28 @@ const handle=a=>{const b=a.badCases||[];if(!b.length)return null;
  return Math.round(b.filter(x=>x.proper===true).length/b.length*1000)/10;};
 
 fetch('data.json').then(r=>r.json()).then(d=>{
- /* filter roster — cocokkan fleksibel ke field apa pun (email/nama) */
- const KEYS=ROSTER.map(r=>r.split('@')[0].toLowerCase());
  const ALL=d.agents||[];
- RAW=ALL.filter(a=>{const h=JSON.stringify(a).toLowerCase();
-   return KEYS.some(k=>h.indexOf(k)>=0);});
- if(!RAW.length)RAW=ALL;
-
+ /* 1) cocokkan persis via nama/email ternormalisasi */
+ let M=ALL.filter(a=>{
+   const k=[norm(a.name),norm(a.email)].filter(Boolean);
+   return k.some(x=>RKEYS.indexOf(x)>=0);});
+ /* 2) kalau kosong, cocokkan longgar (salah satu mengandung) */
+ if(!M.length)M=ALL.filter(a=>{const n=norm(a.name);
+   return n&&RKEYS.some(k=>md(n,k));});
+ RAW=M;
  $('live').textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
- $('srci').innerHTML=RAW.length+' agent · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
+ $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
+  ' · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
  [...new Set(RAW.map(a=>a.batch).filter(Boolean))].sort((x,y)=>x-y)
   .forEach(b=>$('batch').insertAdjacentHTML('beforeend','<option value="'+b+'">Batch '+b+'</option>'));
  $('week').innerHTML='<option value="">Minggu terbaru</option>'+
   allWeeks().slice().reverse().map(w=>'<option value="'+w+'">'+w.replace(/^\d{4}-/,'')+'</option>').join('');
  sum();rank();amb();heat();coach();dsat();
 }).catch(e=>{$('srci').textContent='Gagal memuat data.json';});
+
+/* fuzzy: satu mengandung yang lain & selisih panjang kecil */
+function md(a,b){if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
+ return l.indexOf(s)>=0&&(l.length-s.length)<=4;}
 
 function sum(){const wq=RAW.filter(a=>vQA(a)!=null),wc=RAW.filter(a=>vCS(a)!=null);
  const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
