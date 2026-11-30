@@ -3,7 +3,7 @@
 <title>Dashboard tim MRP</title>
 <style>
 :root{--red:#ee4d2d;--bg:#f5f5f6;--side:#1c1c1e;--sd2:#2a2a2d;--card:#fff;
---ln:#e8e8ea;--tx:#1f1f21;--mu:#8a8a8f;--gr:#16a34a;--am:#f59e0b}
+--ln:#e8e8ea;--tx:#1f1f21;--mu:#8a8a8f;--gr:#16a34a;--am:#f59e0b;--pk:#ec4899}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font:13px/1.5 -apple-system,'Segoe UI',system-ui,sans-serif}
 .app{display:flex;min-height:100vh}
@@ -73,6 +73,8 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .dbar .b{flex:1;height:14px;background:#f0f0f2;border-radius:3px;overflow:hidden}
 .dbar .b i{display:block;height:100%;background:var(--red)}
 .dbar .v{width:18px;font-weight:600}
+.bar{display:inline-block;width:70px;height:8px;background:#f0f0f2;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%}
 .view{display:none}.view.on{display:block}
 .ft{color:var(--mu);font-size:10px;text-align:center;padding:14px 0 4px}
 </style></head><body><div class="app">
@@ -100,7 +102,7 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 
  <div class="filt">
   <div class="fg" id="per"><button data-p="4" class="on">4 mgg</button><button data-p="8">8 mgg</button><button data-p="0">Semua</button></div>
-  <select id="week"><option value="">Minggu terbaru</option></select>
+  <select id="week"><option value="">Rata-rata periode</option></select>
   <select id="batch"><option value="">Semua batch</option></select>
   <select id="st"><option value="">Semua status</option><option value="ok">Achieve</option><option value="no">Tidak achieve</option></select>
  </div>
@@ -124,10 +126,7 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
     <button data-m="csat">Ranking CSAT</button>
     <button data-m="handle">Kualitas handle</button>
    </div>
-   <div style="overflow-x:auto"><table><thead><tr>
-    <th>#</th><th>Agent</th><th>Survei</th><th>Bad</th><th>CSAT</th><th>QA</th><th>Prod</th>
-    <th>AMB</th><th>Status</th><th>PIP</th><th>Coaching</th>
-   </tr></thead><tbody id="rows"></tbody></table></div>
+   <div style="overflow-x:auto"><table><thead id="rkHead"></thead><tbody id="rows"></tbody></table></div>
   </div>
  </section>
 
@@ -145,7 +144,7 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 
  <section class="view" id="v-heatmap">
   <div class="pn"><h2>Heatmap CSAT agent × minggu</h2>
-   <div class="sub">Hijau ≥89% · Kuning 86–88,99% · Merah &lt;86% · pakai tombol 4/8/Semua mgg di atas</div>
+   <div class="sub">Hijau ≥89% · Kuning 86–88,99% · Merah &lt;86% · ikut tombol 4/8/Semua mgg</div>
    <div style="overflow-x:auto"><table class="hm"><thead><tr id="csHead"></tr></thead><tbody id="csBody"></tbody></table></div>
   </div>
  </section>
@@ -173,42 +172,58 @@ white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
  <div class="ft">Data auto-update dari spreadsheet · tim MRP</div>
 </main></div>
 <script>
-/* ===== ROSTER 14 AGENT ===== */
 const ROSTER=[
-'vadskismi.siwi@shopeemobile-external.com',
-'vadsmoh.achsan@shopeemobile-external.com',
-'vadsmuhammad.ghozali@shopeemobile-external.com',
-'vadsabdan.syakur@shopeemobile-external.com',
-'vadsana.husnia@shopeemobile-external.com',
-'ugbmzulfa.hidayah@shopeemobile-external.com',
-'sssrenza.nabila@shopeemobile-external.com',
-'ugbmardiyanto.muhammad@shopeemobile-external.com',
-'ugbmirvan.ariyanto@shopeemobile-external.com',
-'ugbmmufti.aziz@shopeemobile-external.com',
-'sssmirza.almadaniy@shopeemobile-external.com',
-'ugbmnanda.zurianto@shopeemobile-external.com',
-'ugbmsatrio.syahreza@shopeemobile-external.com',
-'sssnugraeni.sulistyaningtyas@shopeemobile-external.com'
-];
-/* normalisasi: buang prefix vendor + titik/spasi/underscore, jadi lowercase */
-const norm=s=>String(s||'').toLowerCase()
- .replace(/@.*$/,'').replace(/^(vads|ugbm|sss|adts)/,'')
- .replace(/[._\-\s]/g,'');
-const RKEYS=ROSTER.map(r=>norm(r));
+'vadskismi.siwi@shopeemobile-external.com','vadsmoh.achsan@shopeemobile-external.com',
+'vadsmuhammad.ghozali@shopeemobile-external.com','vadsabdan.syakur@shopeemobile-external.com',
+'vadsana.husnia@shopeemobile-external.com','ugbmzulfa.hidayah@shopeemobile-external.com',
+'sssrenza.nabila@shopeemobile-external.com','ugbmardiyanto.muhammad@shopeemobile-external.com',
+'ugbmirvan.ariyanto@shopeemobile-external.com','ugbmmufti.aziz@shopeemobile-external.com',
+'sssmirza.almadaniy@shopeemobile-external.com','ugbmnanda.zurianto@shopeemobile-external.com',
+'ugbmsatrio.syahreza@shopeemobile-external.com','sssnugraeni.sulistyaningtyas@shopeemobile-external.com'];
+const norm=s=>String(s||'').toLowerCase().replace(/@.*$/,'')
+ .replace(/^(vads|ugbm|sss|adts)/,'').replace(/[._\-\s]/g,'');
+const RKEYS=ROSTER.map(norm);
 const T={CSAT:89,QA:95};
 let RAW=[],MODE='qa',PER=4,WK='';
 const $=i=>document.getElementById(i);
 const fp=v=>v==null?'—':v.toFixed(1)+'%';
 const per=p=>String(p||'').replace(/^(\d{4})\1/,'$1');
+const md=(a,b)=>{if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
+ return l.indexOf(s)>=0&&(l.length-s.length)<=4;};
 
 function allWeeks(){const s=new Set();
  RAW.forEach(a=>{(a.histCsat||[]).forEach(x=>x.w&&s.add(x.w));(a.histQa||[]).forEach(x=>x.w&&s.add(x.w));});
  return [...s].sort();}
-function vQA(a){if(!WK)return a.qa;const h=a.histQa;
- if(!h||!h.length)return a.qa;const x=h.find(y=>y.w===WK);return x?x.v:null;}
-function vCS(a){if(!WK)return a.csat;const h=a.histCsat;
- if(!h||!h.length)return a.csat;const x=h.find(y=>y.w===WK);return x?x.pct:null;}
-const ach=a=>{const c=[];const q=vQA(a),s=vCS(a);
+
+/* ---- ambil N minggu terakhir (PER) dari histori ---- */
+function win(arr){
+ if(!arr||!arr.length)return[];
+ const s=[...arr].filter(x=>x.w).sort((x,y)=>String(x.w).localeCompare(String(y.w)));
+ return PER?s.slice(-PER):s;
+}
+/* ---- 1) Ranking QA: rata-rata QA periode terpilih ---- */
+function avgQA(a){
+ if(WK){const x=(a.histQa||[]).find(y=>y.w===WK);return x?x.v:null;}
+ const h=a.histQa||[];
+ if(!h.length)return a.qa==null?null:a.qa;          /* fallback data lama */
+ const w=win(h).map(x=>x.v).filter(v=>v!=null);
+ return w.length?w.reduce((s,v)=>s+v,0)/w.length:null;
+}
+/* ---- 2) Ranking CSAT: rata-rata %CSAT periode terpilih ---- */
+function avgCS(a){
+ if(WK){const x=(a.histCsat||[]).find(y=>y.w===WK);return x?x.pct:null;}
+ const h=a.histCsat||[];
+ if(!h.length)return a.csat==null?null:a.csat;      /* fallback: minggu terbaru */
+ const w=win(h).map(x=>x.pct).filter(v=>v!=null);
+ return w.length?w.reduce((s,v)=>s+v,0)/w.length:null;
+}
+/* ---- 3) Kualitas handle: % proper dari Raw Analisa ---- */
+function properPct(a){
+ const b=(a.badCases||[]).filter(x=>x.proper===true||x.proper===false);
+ if(!b.length)return null;
+ return b.filter(x=>x.proper===true).length/b.length*100;
+}
+const ach=a=>{const c=[];const q=avgQA(a),s=avgCS(a);
  if(q!=null)c.push(q>=T.QA);if(s!=null)c.push(s>=T.CSAT);
  return c.length?c.every(Boolean):null;};
 const coachCsat=a=>{const b=a.badCases||[];const np=b.filter(x=>x.proper===false).length;
@@ -216,44 +231,32 @@ const coachCsat=a=>{const b=a.badCases||[];const np=b.filter(x=>x.proper===false
 const coachQa=a=>{const h=(a.histQa||[]).slice(-4);const f=h.filter(x=>x.v<T.QA).length;
  let cs=false;for(let i=1;i<h.length;i++)if(h[i].v<T.QA&&h[i-1].v<T.QA){cs=true;break;}
  return{f,cs,pri:cs||f>1};};
-const handle=a=>{const b=a.badCases||[];if(!b.length)return null;
- return Math.round(b.filter(x=>x.proper===true).length/b.length*1000)/10;};
 
 fetch('data.json').then(r=>r.json()).then(d=>{
  const ALL=d.agents||[];
- /* 1) cocokkan persis via nama/email ternormalisasi */
- let M=ALL.filter(a=>{
-   const k=[norm(a.name),norm(a.email)].filter(Boolean);
-   return k.some(x=>RKEYS.indexOf(x)>=0);});
- /* 2) kalau kosong, cocokkan longgar (salah satu mengandung) */
- if(!M.length)M=ALL.filter(a=>{const n=norm(a.name);
-   return n&&RKEYS.some(k=>md(n,k));});
+ let M=ALL.filter(a=>[norm(a.name),norm(a.email)].filter(Boolean).some(x=>RKEYS.indexOf(x)>=0));
+ if(!M.length)M=ALL.filter(a=>{const n=norm(a.name);return n&&RKEYS.some(k=>md(n,k));});
  RAW=M;
  $('live').textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
  $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
   ' · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
  [...new Set(RAW.map(a=>a.batch).filter(Boolean))].sort((x,y)=>x-y)
   .forEach(b=>$('batch').insertAdjacentHTML('beforeend','<option value="'+b+'">Batch '+b+'</option>'));
- $('week').innerHTML='<option value="">Minggu terbaru</option>'+
-  allWeeks().slice().reverse().map(w=>'<option value="'+w+'">'+w.replace(/^\d{4}-/,'')+'</option>').join('');
+ $('week').innerHTML='<option value="">Rata-rata periode</option>'+
+  allWeeks().slice().reverse().map(w=>'<option value="'+w+'">Khusus '+w.replace(/^\d{4}-/,'')+'</option>').join('');
  sum();rank();amb();heat();coach();dsat();
 }).catch(e=>{$('srci').textContent='Gagal memuat data.json';});
 
-/* fuzzy: satu mengandung yang lain & selisih panjang kecil */
-function md(a,b){if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
- return l.indexOf(s)>=0&&(l.length-s.length)<=4;}
-
-function sum(){const wq=RAW.filter(a=>vQA(a)!=null),wc=RAW.filter(a=>vCS(a)!=null);
+function sum(){const wq=RAW.filter(a=>avgQA(a)!=null),wc=RAW.filter(a=>avgCS(a)!=null);
  const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
- const cq=avg(wq,vQA),cc=avg(wc,vCS);
+ const cq=avg(wq,avgQA),cc=avg(wc,avgCS);
  const bad=RAW.reduce((s,a)=>s+(a.badCases||[]).length,0);
  const surv=RAW.reduce((s,a)=>s+(a.badCases||[]).length+(a.goodCases||[]).length,0);
- const onT=wc.filter(a=>vCS(a)>=T.CSAT).length;
  $('cards').innerHTML=[
   ['CSAT tim',fp(cc),cc!=null&&cc<T.CSAT?'dn':'up','Gap target: '+fp(cc==null?null:cc-T.CSAT),true],
-  ['Rata-rata QA',cq==null?'—':cq.toFixed(1),cq!=null&&cq<T.QA?'dn':'up',wq.filter(a=>vQA(a)>=T.QA).length+' / '+wq.length+' achieve',false],
+  ['Rata-rata QA',cq==null?'—':cq.toFixed(1),cq!=null&&cq<T.QA?'dn':'up',wq.filter(a=>avgQA(a)>=T.QA).length+' / '+wq.length+' achieve',false],
   ['Survei bad (DSAT)',bad,'dn',(surv?Math.round(bad/surv*1000)/10:0)+'% dari seluruh survei',false],
-  ['Agent on target CSAT',onT+' / '+wc.length,'up','CSAT ≥ 89%',false]
+  ['Agent on target CSAT',wc.filter(a=>avgCS(a)>=T.CSAT).length+' / '+wc.length,'up','CSAT ≥ 89%',false]
  ].map(([k,v,cl,s,hl])=>'<div class="c'+(hl?' hl':'')+'"><div class="k">'+k+
   '</div><div class="v '+cl+'">'+v+'</div><div class="s">'+s+'</div></div>').join('');
  const W={};RAW.forEach(a=>(a.histQa||[]).forEach(x=>W[x.w]=1));
@@ -287,31 +290,55 @@ function chart(vals,labels){const W=420,H=130,p=22;
   '<line x1="'+p+'" y1="'+ty+'" x2="'+(W-8)+'" y2="'+ty+'" stroke="#16a34a" stroke-dasharray="4 4" stroke-width="1" opacity=".6"/>'+
   '<path d="'+d+'" fill="none" stroke="#ee4d2d" stroke-width="1.8"/>'+dot+
   labels.map((l,i)=>i%2?'':'<text x="'+X(i).toFixed(0)+'" y="'+(H-4)+
-   '" font-size="7" fill="#8a8a8f" text-anchor="middle">'+l.replace(/^\d{4}-/,'')+'</text>').join('')+
-  '</svg>';
+   '" font-size="7" fill="#8a8a8f" text-anchor="middle">'+l.replace(/^\d{4}-/,'')+'</text>').join('')+'</svg>';
 }
+
+/* ===== RANKING: 3 mode dengan sumber & urutan berbeda ===== */
 function rank(){const bt=$('batch').value,st=$('st').value;
- $('rkSub').textContent=(WK?'Minggu '+WK.replace(/^\d{4}-/,''):'Minggu terbaru')+' · '+RAW.length+' agent roster';
+ const KEY={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
+ const lbl=WK?'Khusus '+WK.replace(/^\d{4}-/,''):(PER?PER+' mgg terakhir':'Semua minggu');
+ const src={qa:'Raw QA',csat:'Raw Data CSAT',handle:'Raw Analisa'}[MODE];
+ $('rkSub').textContent=lbl+' · sumber: '+src+' · '+RAW.length+' agent roster';
  let L=RAW.filter(a=>(!bt||a.batch===bt)&&(st!=='ok'||ach(a)===true)&&(st!=='no'||ach(a)===false));
- L.sort((x,y)=>{if(MODE==='csat')return (vCS(y)||0)-(vCS(x)||0);
-  if(MODE==='handle')return (handle(y)||0)-(handle(x)||0);
-  const ax=ach(x)===true?1:0,ay=ach(y)===true?1:0;if(ax!==ay)return ay-ax;
-  return (vQA(y)||0)-(vQA(x)||0);});
- $('rows').innerHTML=L.map((a,i)=>{const s=ach(a),c1=coachCsat(a),c2=coachQa(a);
-  const co=[];if(c1.pri)co.push('CSAT');if(c2.pri)co.push('QA');
-  const bc=(a.badCases||[]).length,gc=(a.goodCases||[]).length,q=vQA(a),cv=vCS(a);
+ L.sort((x,y)=>{const a=KEY(x),b=KEY(y);
+  if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return b-a;});
+
+ if(MODE==='handle'){
+  $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>Bad case</th><th>Proper</th>'+
+   '<th>Not proper</th><th>% Proper</th><th>Prioritas</th></tr>';
+  $('rows').innerHTML=L.map((a,i)=>{const b=(a.badCases||[]).filter(x=>x.proper===true||x.proper===false);
+   const p=b.filter(x=>x.proper===true).length,np=b.length-p,pct=properPct(a);
+   const col=pct==null?'#b0b0b5':pct>=60?'#16a34a':pct>=30?'#f59e0b':'#ee4d2d';
+   return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
+   '<td class="ag"><b>'+a.name+'</b><span>'+(a.batch?'Batch '+a.batch:'')+'</span></td>'+
+   '<td>'+b.length+'</td><td style="color:#16a34a;font-weight:600">'+p+'</td>'+
+   '<td style="color:#ee4d2d;font-weight:600">'+np+'</td>'+
+   '<td><span class="bar"><i style="width:'+(pct||0)+'%;background:'+col+'"></i></span>'+
+    '<b style="color:'+col+'">'+(pct==null?'—':pct.toFixed(1)+'%')+'</b></td>'+
+   '<td>'+(pct!=null&&pct<30?'<span class="bd no">Coaching handle</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';
+  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada data</td></tr>';
+  return;
+ }
+
+ $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>Survei</th><th>Bad</th>'+
+  (MODE==='qa'?'<th>Rata² QA</th>':'<th>Rata² CSAT</th>')+
+  '<th>AMB</th><th>Status</th><th>PIP</th><th>Coaching</th></tr>';
+ $('rows').innerHTML=L.map((a,i)=>{const s=ach(a),q=avgQA(a),c=avgCS(a);
+  const c1=coachCsat(a),c2=coachQa(a);const co=[];
+  if(c1.pri)co.push('CSAT');if(c2.pri)co.push('QA');
+  const bc=(a.badCases||[]).length,gc=(a.goodCases||[]).length;
+  const val=MODE==='qa'?q:c,lim=MODE==='qa'?T.QA:T.CSAT;
+  const col=val==null?'#8a8a8f':val>=lim?'#16a34a':'#ee4d2d';
   return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
   '<td class="ag"><b>'+a.name+'</b><span>'+[a.batch?'Batch '+a.batch:'',(bc+gc)<20?'sampel kecil':'']
    .filter(Boolean).join(' · ')+'</span></td>'+
   '<td>'+(bc+gc)+'</td><td>'+(bc||'—')+'</td>'+
-  '<td style="color:'+(cv==null?'#8a8a8f':cv>=T.CSAT?'#16a34a':'#ee4d2d')+';font-weight:600">'+fp(cv)+'</td>'+
-  '<td style="color:'+(q==null?'#8a8a8f':q>=T.QA?'#16a34a':'#ee4d2d')+';font-weight:600">'+(q==null?'—':q.toFixed(1))+'</td>'+
-  '<td>'+(a.prod??'—')+'</td>'+
+  '<td style="color:'+col+';font-weight:600">'+(MODE==='qa'?(val==null?'—':val.toFixed(1)):fp(val))+'</td>'+
   '<td><span class="bd tip g'+(a.ambGrade||'x')+'" data-t="'+ambTip(a)+'">'+(a.ambGrade||'—')+'</span></td>'+
   '<td>'+(s===null?'<span class="bd gx">—</span>':s?'<span class="bd ok">Achieve</span>':'<span class="bd no">Tidak achieve</span>')+'</td>'+
   '<td style="color:#8a8a8f">'+(a.pip||'—')+'</td>'+
-  '<td>'+(co.length?'<span class="bd no">'+co.join(' + ')+'</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';}).join('')||
-  '<tr><td colspan="11" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
+  '<td>'+(co.length?'<span class="bd no">'+co.join(' + ')+'</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';
+ }).join('')||'<tr><td colspan="9" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
 }
 function ambTip(a){const h=a.ambHist||[];if(!h.length)return'Belum ada data AMB';
  return h.map(x=>per(x.period)+' · '+x.grade+' · skor '+(x.score??'—')+
@@ -343,7 +370,8 @@ function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
 function heat(){const ws=allWeeks().slice(PER?-PER:-99);
  $('csHead').innerHTML='<th style="text-align:left">Agent</th>'+
   ws.map(w=>'<th>'+w.replace(/^\d{4}-/,'')+'</th>').join('');
- const L=[...RAW].filter(a=>a.csat!=null).sort((x,y)=>(y.csat||0)-(x.csat||0));
+ const L=[...RAW].filter(a=>a.csat!=null||(a.histCsat||[]).length)
+  .sort((x,y)=>(avgCS(y)||0)-(avgCS(x)||0));
  $('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
   ws.map(w=>{let v=null;
    const x=(a.histCsat||[]).find(y=>y.w===w);
@@ -372,7 +400,7 @@ function dsat(){const d={},g={};
  $('good').innerHTML=Object.entries(g).slice(0,6).map(([k,v])=>'<div class="case" style="border-left-color:#16a34a">'+
   k+'<div class="m">'+v+' kasus</div></div>').join('')||'<span style="color:#8a8a8f">Belum ada data</span>';
 }
-/* NAV + FILTER */
+/* NAV + FILTER — tombol periode sekarang ikut menggerakkan ranking */
 document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
  document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('on'));
  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
@@ -381,13 +409,14 @@ $('week').onchange=()=>{WK=$('week').value;sum();rank();heat();coach();};
 $('batch').onchange=rank;$('st').onchange=rank;
 document.querySelectorAll('#per button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#per button').forEach(x=>x.classList.remove('on'));
- b.classList.add('on');PER=+b.dataset.p;heat();});
+ b.classList.add('on');PER=+b.dataset.p;sum();rank();heat();coach();});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');MODE=b.dataset.m;rank();});
-function dl(){const L=[...RAW].sort((x,y)=>(vQA(y)||0)-(vQA(x)||0));
- const csv='Agent,Batch,CSAT,QA,Prod,AMB,Status,PIP\n'+L.map(a=>[a.name,a.batch,fp(vCS(a)),
-  vQA(a)??'',a.prod??'',a.ambGrade,ach(a)?'Achieve':'Tidak achieve',a.pip].join(',')).join('\n');
+function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
+ const L=[...RAW].sort((x,y)=>(K(y)||0)-(K(x)||0));
+ const csv='Agent,Batch,Nilai,Batch\n'+L.map(a=>[a.name,a.batch,
+  K(a)==null?'':K(a).toFixed(2),a.batch].join(',')).join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  const t=document.createElement('a');t.href=u;t.download='ranking-mrp.csv';t.click();}
 </script></body></html>
