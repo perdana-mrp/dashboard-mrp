@@ -220,12 +220,18 @@ function sampleQA(a){
  const n=h.reduce((s,x)=>s+(x.n||0),0);
  return n||null;
 }
-/* jumlah Good CSAT pada window terpilih */
 function goodCS(a){
  if(WK){const x=(a.histCsat||[]).find(y=>y.w===WK);return x&&x.good!=null?x.good:null;}
  const h=win(a.histCsat||[]);
- if(!h.length)return (a.goodCases||[]).length;
+ if(!h.length)return (a.goodCases||[]).length||null;
  const n=h.reduce((s,x)=>s+(x.good||0),0);
+ return n||null;
+}
+function badCS(a){
+ if(WK){const x=(a.histCsat||[]).find(y=>y.w===WK);return x&&x.bad!=null?x.bad:null;}
+ const h=win(a.histCsat||[]);
+ if(!h.length)return (a.badCases||[]).length||null;
+ const n=h.reduce((s,x)=>s+(x.bad||0),0);
  return n||null;
 }
 function properPct(a){
@@ -236,7 +242,6 @@ function properPct(a){
 const ach=a=>{const c=[];const q=avgQA(a),s=avgCS(a);
  if(q!=null)c.push(q>=T.QA);if(s!=null)c.push(s>=T.CSAT);
  return c.length?c.every(Boolean):null;};
-/* prioritas coaching CSAT: not proper LEBIH BANYAK dari proper */
 const coachCsat=a=>{const b=a.badCases||[];const np=b.filter(x=>x.proper===false).length;
  const p=b.filter(x=>x.proper===true).length;return{np,p,tot:b.length,pri:np>p};};
 const coachQa=a=>{const h=(a.histQa||[]).slice(-4);const f=h.filter(x=>x.v<T.QA).length;
@@ -261,8 +266,9 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 function sum(){const wq=RAW.filter(a=>avgQA(a)!=null),wc=RAW.filter(a=>avgCS(a)!=null);
  const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
  const cq=avg(wq,avgQA),cc=avg(wc,avgCS);
- const bad=RAW.reduce((s,a)=>s+(a.badCases||[]).length,0);
- const surv=RAW.reduce((s,a)=>s+(a.badCases||[]).length+(a.goodCases||[]).length,0);
+ const bad=RAW.reduce((s,a)=>s+(badCS(a)||0),0);
+ const good=RAW.reduce((s,a)=>s+(goodCS(a)||0),0);
+ const surv=bad+good;
  $('cards').innerHTML=[
   ['CSAT tim',fp(cc),cc!=null&&cc<T.CSAT?'dn':'up','Gap target: '+fp(cc==null?null:cc-T.CSAT),true],
   ['Rata-rata QA',cq==null?'—':cq.toFixed(1),cq!=null&&cq<T.QA?'dn':'up',wq.filter(a=>avgQA(a)>=T.QA).length+' / '+wq.length+' achieve',false],
@@ -331,26 +337,41 @@ function rank(){const bt=$('batch').value,st=$('st').value;
   return;
  }
 
- /* ---- QA & CSAT: kolom ringkas ---- */
- const KEY=MODE==='qa'?avgQA:avgCS, LIM=MODE==='qa'?T.QA:T.CSAT;
- const HEAD=MODE==='qa'?'Rata² QA':'Rata² CSAT';
- const C3=MODE==='qa'?'Total sampling':'Good CSAT';
- L.sort((x,y)=>{const a=KEY(x),b=KEY(y);
+ /* ---- Ranking QA ---- */
+ if(MODE==='qa'){
+  L.sort((x,y)=>{const a=avgQA(x),b=avgQA(y);
+   if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return b-a;});
+  $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>Total sampling</th>'+
+   '<th>Rata² QA</th><th>Status</th><th>Perlu coaching</th></tr>';
+  $('rows').innerHTML=L.map((a,i)=>{const v=avgQA(a),s=v==null?null:v>=T.QA;
+   const n=sampleQA(a),need=coachQa(a).pri;
+   const col=v==null?'#8a8a8f':s?'#16a34a':'#ee4d2d';
+   return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
+    '<td class="ag"><b>'+a.name+'</b><span>'+(a.batch?'Batch '+a.batch:'')+'</span></td>'+
+    '<td>'+(n==null?'—':n)+'</td>'+
+    '<td style="color:'+col+';font-weight:600">'+(v==null?'—':v.toFixed(1))+'</td>'+
+    '<td>'+(s==null?'<span class="bd gx">—</span>':s?'<span class="bd ok">Achieve</span>':'<span class="bd no">Tidak achieve</span>')+'</td>'+
+    '<td>'+(need?'<span class="bd no">Ya</span>':'<span class="bd ok">Tidak</span>')+'</td></tr>';
+  }).join('')||'<tr><td colspan="6" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
+  return;
+ }
+
+ /* ---- Ranking CSAT ---- */
+ L.sort((x,y)=>{const a=avgCS(x),b=avgCS(y);
   if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return b-a;});
- $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>'+C3+'</th><th>'+HEAD+'</th>'+
-  '<th>Status</th><th>Perlu coaching</th></tr>';
- $('rows').innerHTML=L.map((a,i)=>{
-  const v=KEY(a),s=v==null?null:v>=LIM;
-  const c3=MODE==='qa'?sampleQA(a):goodCS(a);
-  const need=MODE==='qa'?coachQa(a).pri:coachCsat(a).pri;
+ $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>Good CSAT</th><th>Bad CSAT</th>'+
+  '<th>Rata² CSAT</th><th>Status</th><th>Perlu coaching</th></tr>';
+ $('rows').innerHTML=L.map((a,i)=>{const v=avgCS(a),s=v==null?null:v>=T.CSAT;
+  const g=goodCS(a),b=badCS(a),need=coachCsat(a).pri;
   const col=v==null?'#8a8a8f':s?'#16a34a':'#ee4d2d';
   return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
    '<td class="ag"><b>'+a.name+'</b><span>'+(a.batch?'Batch '+a.batch:'')+'</span></td>'+
-   '<td>'+(c3==null?'—':c3)+'</td>'+
-   '<td style="color:'+col+';font-weight:600">'+(v==null?'—':(MODE==='qa'?v.toFixed(1):fp(v)))+'</td>'+
+   '<td style="color:#16a34a;font-weight:600">'+(g==null?'—':g)+'</td>'+
+   '<td style="color:'+(b?'#ee4d2d':'#8a8a8f')+';font-weight:600">'+(b==null?'—':b)+'</td>'+
+   '<td style="color:'+col+';font-weight:600">'+fp(v)+'</td>'+
    '<td>'+(s==null?'<span class="bd gx">—</span>':s?'<span class="bd ok">Achieve</span>':'<span class="bd no">Tidak achieve</span>')+'</td>'+
    '<td>'+(need?'<span class="bd no">Ya</span>':'<span class="bd ok">Tidak</span>')+'</td></tr>';
- }).join('')||'<tr><td colspan="6" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
+ }).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
 }
 function ambTip(a){const h=a.ambHist||[];if(!h.length)return'Belum ada data AMB';
  return h.map(x=>per(x.period)+' · '+x.grade+' · skor '+(x.score??'—')+
