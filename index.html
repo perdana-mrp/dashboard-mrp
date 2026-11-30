@@ -117,10 +117,12 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
   <div class="g2">
    <div class="pn"><h2>Tren QA tim per minggu</h2>
     <div class="sub">Area terarsir = periode terpilih · garis putus-putus = target 95</div>
-    <div id="chartQa"></div></div>
+    <div id="chartQa"></div>
+   </div>
    <div class="pn"><h2>Tren CSAT tim per minggu</h2>
     <div class="sub">Area terarsir = periode terpilih · garis putus-putus = target 89</div>
-    <div id="chartCsat"></div></div>
+    <div id="chartCsat"></div>
+   </div>
   </div>
   <div class="pn"><h2>🔥 Insight otomatis</h2><div class="sub">Ringkas kondisi tim</div>
    <div id="insight"></div>
@@ -272,7 +274,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  sum();rank();amb();heat();coach();dsat();
 }).catch(e=>{$('srci').textContent='Gagal memuat data.json';});
 
-/* ================= TOOLTIP ================= */
+/* ============ TOOLTIP ============ */
 function tip(e,html){
  let d=document.getElementById('mtt');
  if(!d){d=document.createElement('div');d.id='mtt';document.body.appendChild(d);}
@@ -283,13 +285,14 @@ function tip(e,html){
 }
 const tipOff=()=>{const d=document.getElementById('mtt');if(d)d.style.display='none';};
 
-/* ================= TREN (garis + area periode + hover) ================= */
+/* ============ TREN ============ */
 function trend(host,pts,labels,opt){
  const el=document.getElementById(host);if(!el)return;
  const ok=pts.map(p=>p.v).filter(v=>v!=null);
  if(!ok.length){el.innerHTML='<div class="sub">Belum ada data</div>';return;}
- const W=720,H=210,pl=42,pr=16,pt=16,pb=28,tgt=opt.target;
- const lo=Math.min(...ok,tgt)-7,hi=Math.max(...ok,tgt)+4;
+ const W=760,H=205,pl=40,pr=14,pt=16,pb=28,tgt=opt.target;
+ const lo=Math.min.apply(null,ok.concat([tgt]))-7;
+ const hi=Math.max.apply(null,ok.concat([tgt]))+4;
  const step=(W-pl-pr)/Math.max(labels.length-1,1);
  const X=i=>pl+i*step, Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">';
@@ -321,6 +324,7 @@ function trend(host,pts,labels,opt){
  });
 }
 
+/* ============ RINGKASAN ============ */
 function sum(){
  const wq=RAW.filter(a=>avgQA(a)!=null),wc=RAW.filter(a=>avgCS(a)!=null);
  const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
@@ -337,10 +341,9 @@ function sum(){
  ].map(([k,v,cl,s,hl])=>'<div class="c'+(hl?' hl':'')+'"><div class="k">'+k+
   '</div><div class="v '+cl+'">'+v+'</div><div class="s">'+s+'</div></div>').join('');
 
- /* --- data tren --- */
- const W={};RAW.forEach(a=>{(a.histQa||[]).forEach(x=>x.w&&W[x.w]=1);
-   (a.histCsat||[]).forEach(x=>x.w&&W[x.w]=1);});
- const ws=Object.keys(W).sort().slice(-14);
+ const WW={};RAW.forEach(a=>{(a.histQa||[]).forEach(x=>x.w&&(WW[x.w]=1));
+   (a.histCsat||[]).forEach(x=>x.w&&(WW[x.w]=1));});
+ const ws=Object.keys(WW).sort().slice(-14);
 
  const qaPts=ws.map(w=>{
   const A=RAW.map(a=>(a.histQa||[]).find(x=>x.w===w)).filter(x=>x&&x.v!=null);
@@ -362,7 +365,6 @@ function sum(){
   return '<b>'+w.replace(/^\d{4}-/,'')+' <span class="'+(ok?'mg':'mr')+'">'+(ok?'● On target':'● Off target')+'</span></b>'+'CSAT: <b style="display:inline">'+p.v.toFixed(1)+'%</b><br>'+'<span class="mg">Good: '+p.good+'</span> · <span class="mr">Bad: '+p.bad+'</span><br>'+'<span class="mm">Total survei: '+p.tot+'</span>';
  }});
 
- /* --- insight --- */
  const cc2=cc==null?0:cc,gap=(cc2-T.CSAT).toFixed(1);
  const pr=RAW.filter(a=>coachCsat(a).pri).length,qp=RAW.filter(a=>coachQa(a).pri).length;
  const drv={};RAW.forEach(a=>(a.badCases||[]).forEach(x=>{if(x.driver)drv[x.driver]=(drv[x.driver]||0)+1;}));
@@ -377,7 +379,7 @@ function sum(){
   (top?'<div class="case">Driver DSAT terbesar: <b>'+top[0]+'</b><div class="m">'+top[1]+' kasus</div></div>':'');
 }
 
-/* ================= RANKING ================= */
+/* ============ RANKING ============ */
 function rank(){
  const bt=$('batch').value,st=$('st').value;
  const lbl=WK?'Khusus '+WK.replace(/^\d{4}-/,''):(PER?PER+' mgg terakhir':'Semua minggu');
@@ -441,8 +443,8 @@ function rank(){
 }
 
 function ambTip(a){const h=a.ambHist||[];if(!h.length)return'Belum ada data AMB';
- return h.map(x=>per(x.period)+' · '+x.grade+' · skor '+(x.score??'—')+
-  ' · rank '+(x.rank??'—')+(x.pip?' · '+x.pip:'')).join('\n');}
+ return h.map(x=>per(x.period)+' · '+x.grade+' · skor '+(x.score==null?'—':x.score)+
+  ' · rank '+(x.rank==null?'—':x.rank)+(x.pip?' · '+x.pip:'')).join('\n');}
 function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
  RAW.forEach(a=>{if(cnt[a.ambGrade]!=null)cnt[a.ambGrade]++;
   if(/remind/i.test(a.pip||''))rem++;else if(/pip/i.test(a.pip||''))pip++;});
@@ -453,14 +455,14 @@ function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
  const cs=[...cols].sort().slice(-12);
  $('ambHead').innerHTML='<th style="text-align:left">Agent</th>'+
   cs.map(p=>'<th>'+per(p).slice(2)+'</th>').join('')+'<th>Status PIP</th>';
- $('ambBody').innerHTML=[...RAW].sort((x,y)=>String((y.ambHist||[])[0]?.period||'')
-  .localeCompare(String((x.ambHist||[])[0]?.period||''))).map(a=>{const m={};
+ $('ambBody').innerHTML=[...RAW].sort((x,y)=>String(((y.ambHist||[])[0]||{}).period||'')
+  .localeCompare(String(((x.ambHist||[])[0]||{}).period||''))).map(a=>{const m={};
   (a.ambHist||[]).forEach(x=>m[x.period]=x);
   return '<tr><td class="ag2"><b>'+a.name+'</b><div style="font-size:9px;color:#8a8a8f">'+
    (a.batch?'Batch '+a.batch:'')+'</div></td>'+
    cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
     return '<td class="tip g'+(x.grade||'x')+'" data-t="'+per(p)+' · '+x.grade+
-     ' · skor '+(x.score??'—')+'">'+x.grade+'</td>';}).join('')+
+     ' · skor '+(x.score==null?'—':x.score)+'">'+x.grade+'</td>';}).join('')+
    '<td>'+(a.pip?'<span class="bd '+(/remind/i.test(a.pip)?'wn':'no')+'">'+a.pip+'</span>':
     '<span style="color:#8a8a8f">Tidak ada PIP</span>')+'</td></tr>';}).join('');
  const P=RAW.filter(a=>a.pip);
@@ -502,6 +504,7 @@ function dsat(){const d={},g={};
 }
 
 document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
+ e.preventDefault();
  document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('on'));
  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
  a.classList.add('on');$('v-'+a.getAttribute('href').slice(1)).classList.add('on');});
