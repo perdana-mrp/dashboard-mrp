@@ -1,154 +1,380 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8">
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard tim MRP</title>
 <style>
-:root{--bg:#0b1020;--pn:#141b2d;--pn2:#1b2439;--ln:#26314b;--tx:#e6ecf8;--mu:#8b97b4;
---ok:#22c55e;--no:#ef4444;--wn:#f59e0b;--ac:#3b82f6}
+:root{--red:#ee4d2d;--bg:#f5f5f6;--side:#1c1c1e;--sd2:#2a2a2d;--card:#fff;
+--ln:#e8e8ea;--tx:#1f1f21;--mu:#8a8a8f;--gr:#16a34a;--am:#f59e0b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;padding:22px}
-.w{max-width:1500px;margin:0 auto}
-h1{font-size:23px}.sub{color:var(--mu);font-size:12px;margin-top:4px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
-.cd{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
-.cd .k{color:var(--mu);font-size:11px;text-transform:uppercase}
-.cd .v{font-size:23px;font-weight:700;margin-top:6px}
-.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-input,select{background:var(--pn2);border:1px solid var(--ln);color:var(--tx);
-padding:9px 12px;border-radius:9px;font-size:13px;outline:none}
-input{flex:1;min-width:190px}input:focus,select:focus{border-color:var(--ac)}
-.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:var(--pn2);color:var(--mu);text-align:left;padding:11px 12px;font-size:11px;
-text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;position:sticky;top:0}
-td{padding:10px 12px;border-top:1px solid var(--ln);white-space:nowrap}
-tr:hover td{background:rgba(59,130,246,.06)}
-.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.na{color:var(--mu)}
-.bd{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
-.g-A{background:rgba(34,197,94,.16);color:#4ade80}.g-B{background:rgba(59,130,246,.16);color:#60a5fa}
-.g-C{background:rgba(245,158,11,.16);color:#fbbf24}.g-D{background:rgba(239,68,68,.18);color:#f87171}
-.g-{background:rgba(139,151,180,.14);color:var(--mu)}
-.p-ok{background:rgba(34,197,94,.14);color:#4ade80}.p-no{background:rgba(239,68,68,.14);color:#f87171}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-@media(max-width:980px){.grid2{grid-template-columns:1fr}}
-.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
-.box h2{font-size:14px;margin-bottom:12px}
-.chip{display:inline-block;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;
-padding:8px 11px;margin:4px 6px 0 0;font-size:12px}
-.chip b{color:#f87171}
-.case{background:var(--pn2);border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:12px}
-.case .cid{color:var(--mu);font-size:11px}
-.tip{position:relative;cursor:help;border-bottom:1px dotted var(--mu)}
-.tip:hover::after{content:attr(data-t);position:absolute;left:0;top:130%;z-index:9;
-background:#000;color:#fff;padding:9px 11px;border-radius:8px;font-size:11px;
-white-space:pre;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.ft{color:var(--mu);font-size:11px;margin-top:16px;text-align:center}
-</style></head><body><div class="w">
-<h1>📊 Dashboard tim MRP</h1>
-<div class="sub" id="upd">Memuat…</div>
-<div class="cards" id="cards"></div>
-<div class="ctl">
-<input id="q" placeholder="🔍 Cari nama agent…">
-<select id="batch"><option value="">Semua Batch</option></select>
-<select id="status"><option value="">Semua Status</option>
-<option value="ok">✅ Achieve</option><option value="no">❌ Tidak Achieve</option></select>
-<select id="sort"><option value="qa">Ranking QA</option>
-<option value="csat">Ranking CSAT (%CSAT)</option>
-<option value="handle">Ranking CSAT (kualitas handle)</option>
-<option value="name">Nama A–Z</option></select>
-</div>
-<div class="pn"><table><thead><tr><th>#</th><th>Agent</th><th>Batch</th><th>CSAT</th>
-<th>QA</th><th>Prod</th><th>AMB</th><th>Rank</th><th>Status</th><th>PIP</th><th>Coaching</th>
-</tr></thead><tbody id="rows"></tbody></table></div>
-<div class="grid2">
-<div class="box"><h2>🎯 Prioritas Coaching — CSAT</h2><div id="ccsat"></div></div>
-<div class="box"><h2>🎯 Prioritas Coaching — QA</h2><div id="cqa"></div></div>
-<div class="box"><h2>🔥 Top Case Bad CSAT (DSAT Driver)</h2><div id="tbad"></div></div>
-<div class="box"><h2>💚 Top Case Good CSAT</h2><div id="tgood"></div></div>
-</div>
-<div class="ft">Target QA ≥ 95% · CSAT ≥ 89% · data auto-update dari spreadsheet</div>
-</div><script>
-const T={CSAT:89,QA:95};let RAW=[];const $=i=>document.getElementById(i);
+body{background:var(--bg);color:var(--tx);font:13px/1.5 -apple-system,'Segoe UI',system-ui,sans-serif}
+.app{display:flex;min-height:100vh}
+/* SIDEBAR */
+.side{width:178px;background:var(--side);color:#e6e6e8;flex:0 0 178px;padding:14px 10px;
+display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:9px;align-items:center;margin-bottom:20px;padding:0 4px}
+.lg{width:30px;height:30px;border-radius:8px;background:var(--red);color:#fff;
+display:grid;place-items:center;font-weight:800;font-size:15px}
+.logo b{font-size:13px;display:block;line-height:1.2}.logo span{font-size:9px;color:#8a8a8f}
+.nav a{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:8px;
+color:#c8c8cc;text-decoration:none;font-size:12px;margin-bottom:2px;
+border-left:2px solid transparent}
+.nav a:hover{background:var(--sd2);color:#fff}
+.nav a.on{background:var(--sd2);color:#fff;border-left-color:var(--red)}
+.src{margin-top:auto;background:var(--sd2);border-radius:9px;padding:10px;font-size:10px;color:#9a9a9e}
+.src b{color:#e6e6e8;font-size:10.5px;display:block;margin-bottom:5px}
+/* MAIN */
+main{flex:1;padding:16px 20px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:700}
+.hd p{font-size:10.5px;color:var(--mu);margin-top:3px}
+.acts{display:flex;gap:8px;align-items:center}
+.pill{background:#e8f7ee;color:var(--gr);border-radius:20px;padding:5px 11px;font-size:10.5px;font-weight:600}
+.btn{border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 12px;
+font-size:11px;cursor:pointer;color:#555}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.filt{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+.fg{display:flex;background:#ebebed;border-radius:8px;padding:2px;gap:2px}
+.fg button{border:0;background:transparent;padding:5px 11px;border-radius:6px;
+font-size:11px;cursor:pointer;color:#666}
+.fg button.on{background:#fff;color:#1f1f21;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+select{border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 10px;font-size:11px;color:#555}
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px;margin-bottom:14px}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 14px}
+.c.hl{border:1.5px solid var(--red)}
+.c .k{font-size:9.5px;letter-spacing:.4px;color:var(--mu);text-transform:uppercase;font-weight:600}
+.c .v{font-size:24px;font-weight:700;margin-top:5px;line-height:1.1}
+.c .s{font-size:10px;margin-top:6px;color:var(--mu)}
+.up{color:var(--gr);font-weight:600}.dn{color:var(--red);font-weight:600}
+.bar{height:4px;border-radius:3px;background:#ebebed;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+/* PANELS */
+.g2{display:grid;grid-template-columns:1.35fr .8fr;gap:12px}@media(max-width:1050px){.g2{grid-template-columns:1fr}}
+.pn{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
+.pn h2{font-size:12.5px;font-weight:700;margin-bottom:3px}
+.pn .sub{font-size:10px;color:var(--mu);margin-bottom:10px}
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;font-size:9.5px;color:var(--mu);text-transform:uppercase;
+padding:7px 8px;border-bottom:1px solid var(--ln);font-weight:600;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #f2f2f4;white-space:nowrap}
+tr:hover td{background:#fafafa}
+.ag b{font-size:11.5px}.ag span{display:block;font-size:9.5px;color:var(--mu)}
+.bd{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9.5px;font-weight:600}
+.ok{background:#e8f7ee;color:var(--gr)}.wn{background:#fef4e2;color:var(--am)}
+.no{background:#fdeaea;color:var(--red)}
+.gA{background:#dcfce7;color:#15803d}.gB{background:#dbeafe;color:#1d4ed8}
+.gC{background:#fef3c7;color:#b45309}.gD{background:#fee2e2;color:#b91c1c}
+.gx{background:#f4f4f5;color:#a1a1aa}
+/* HEATMAP */
+.hm td,.hm th{text-align:center;padding:4px 3px;border:1px solid #f0f0f2;font-size:10px}
+.hm td.ag2{text-align:left;min-width:150px;border-left:0}
+.h1{background:#c9f0d5;color:#166534}.h2{background:#fdf0c4;color:#92400e}.h3{background:#fbd5d5;color:#991b1b}
+.hn{background:#f4f4f5;color:#b0b0b5}
+.tip{position:relative;cursor:help}
+.tip:hover::after{content:attr(data-t);position:absolute;left:50%;top:120%;transform:translateX(-50%);
+z-index:20;background:#111;color:#fff;padding:8px 10px;border-radius:7px;font-size:10px;
+white-space:pre;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+/* BARS/CHIPS */
+.rk{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:11px}
+.rk .n{width:16px;color:var(--mu);font-size:10px}
+.rk .nm{width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .br{flex:1;height:15px;background:#f0f0f2;border-radius:3px;overflow:hidden}
+.rk .br i{display:block;height:100%;background:var(--gr)}
+.rk .vl{width:40px;text-align:right;font-weight:600;font-size:10.5px}
+.chip{display:inline-block;background:#f4f4f5;border-radius:7px;padding:7px 10px;margin:0 6px 6px 0;font-size:10.5px}
+.chip b{color:var(--red)}
+.case{background:#fafafa;border-left:2px solid var(--red);border-radius:6px;padding:7px 10px;margin-bottom:6px;font-size:10.5px}
+.case .m{color:var(--mu);font-size:9.5px;margin-top:2px}
+.dbar{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:10.5px}
+.dbar .l{width:230px;text-align:right;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar .b{flex:1;height:14px;background:#f0f0f2;border-radius:3px;overflow:hidden;display:flex}
+.dbar .b i{display:block;height:100%;background:var(--red)}
+.dbar .v{width:18px;font-weight:600}
+.view{display:none}.view.on{display:block}
+.ft{color:var(--mu);font-size:10px;text-align:center;padding:14px 0 4px}
+</style></head><body><div class="app">
+<aside class="side">
+ <div class="logo"><div class="lg">M</div><div><b>Dashboard MRP</b><span>L1 CCS · CSAT, QA &amp; AMB</span></div></div>
+ <nav class="nav" id="nav">
+  <a href="#ringkasan" class="on">▦ Ringkasan</a>
+  <a href="#ranking">≡ Ranking agent</a>
+  <a href="#amb">♞ AMB &amp; PIP</a>
+  <a href="#heatmap">▩ Heatmap</a>
+  <a href="#coaching">◈ Prioritas coaching</a>
+  <a href="#dsat">◐ Driver DSAT</a>
+ </nav>
+ <div class="src"><b>Sumber data</b>Google Sheets (live)<div id="srci" style="margin-top:4px">—</div></div>
+</aside>
+<main>
+ <div class="hd"><div>
+  <h1>Dashboard tim MRP</h1>
+  <p>Target CSAT ≥ 89% · Target QA ≥ 95% · AMB grade A–D + status PIP</p>
+ </div><div class="acts">
+  <span class="pill" id="live">● Live</span>
+  <button class="btn" onclick="location.reload()">Muat ulang</button>
+  <button class="btn red" onclick="dl()">Unduh ranking</button>
+ </div></div>
+
+ <div class="filt">
+  <div class="fg" id="per"><button class="on">4 mgg</button><button>8 mgg</button><button>Semua</button></div>
+  <select id="batch"><option value="">Semua batch</option></select>
+  <select id="st"><option value="">Semua status</option><option value="ok">Achieve</option><option value="no">Tidak achieve</option></select>
+ </div>
+
+ <!-- RINGKASAN -->
+ <section class="view on" id="v-ringkasan">
+  <div class="cards" id="cards"></div>
+  <div class="g2">
+   <div class="pn"><h2>Tren CSAT tim per minggu</h2>
+    <div class="sub">Garis putus-putus = target 89%</div><div id="chart"></div></div>
+   <div class="pn"><h2>🔥 Insight otomatis</h2><div class="sub">Ringkas kondisi tim minggu ini</div>
+    <div id="insight"></div></div>
+  </div>
+ </section>
+
+ <!-- RANKING -->
+ <section class="view" id="v-ranking">
+  <div class="pn">
+   <h2>Ranking agent</h2>
+   <div class="sub"><span id="rkSub"></span></div>
+   <div class="fg" id="mode" style="margin-bottom:9px;display:inline-flex">
+    <button class="on" data-m="qa">Ranking QA</button>
+    <button data-m="csat">Ranking CSAT</button>
+    <button data-m="handle">Kualitas handle</button>
+   </div>
+   <div style="overflow-x:auto"><table><thead><tr>
+    <th>#</th><th>Agent</th><th>Survei</th><th>Bad</th><th>CSAT</th><th>QA</th><th>Prod</th>
+    <th>AMB</th><th>Status</th><th>PIP</th><th>Coaching</th>
+   </tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+ </section>
+
+ <!-- AMB -->
+ <section class="view" id="v-amb">
+  <div class="cards" id="gradeCards" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div>
+  <div class="pn"><h2>Heatmap grade AMB × biweekly</h2>
+   <div class="sub">Kolom terbaru di kanan · P = program PIP, R = Remind. Hover sel untuk detail skor.</div>
+   <div style="overflow-x:auto"><table class="hm"><thead><tr id="ambHead"></tr></thead><tbody id="ambBody"></tbody></table></div>
+  </div>
+  <div class="pn"><h2>Status PIP per agent</h2>
+   <div class="sub">State machine: D → Remind (1 biweek) → PIP 1/2/3/Final · reset tiap naik level</div>
+   <div id="pips"></div>
+  </div>
+ </section>
+
+ <!-- HEATMAP -->
+ <section class="view" id="v-heatmap">
+  <div class="pn"><h2>Heatmap CSAT agent × minggu</h2>
+   <div class="sub">Hijau ≥89% · Kuning 86–88,99% · Merah &lt;86%</div>
+   <div style="overflow-x:auto"><table class="hm"><thead><tr id="csHead"></tr></thead><tbody id="csBody"></tbody></table></div>
+  </div>
+ </section>
+
+ <!-- COACHING -->
+ <section class="view" id="v-coaching">
+  <div class="g2">
+   <div class="pn"><h2>◈ Prioritas coaching — CSAT</h2>
+    <div class="sub">Masuk prioritas bila <b>mayoritas</b> bad CSAT minggu ini = <b>not proper</b> (not proper &gt; proper)</div>
+    <div id="coachCsat"></div></div>
+   <div class="pn"><h2>◈ Prioritas coaching — QA</h2>
+    <div class="sub">Tidak achieve berturut-turut ATAU &gt;1× tidak achieve dalam 4 minggu terakhir</div>
+    <div id="coachQa"></div></div>
+  </div>
+ </section>
+
+ <!-- DSAT -->
+ <section class="view" id="v-dsat">
+  <div class="g2">
+   <div class="pn"><h2>Driver DSAT (L3 reason code)</h2>
+    <div class="sub">Penyumbang kasus Bad CSAT terbesar minggu ini — bahan coaching</div>
+    <div id="drv"></div></div>
+   <div class="pn"><h2>💚 Top Case Good CSAT</h2>
+    <div class="sub">Contoh handle terbaik — bahan penguatan</div>
+    <div id="good"></div></div>
+  </div>
+ </section>
+
+ <div class="ft">Data auto-update dari spreadsheet · dibangun untuk tim MRP</div>
+</main></div>
+<script>
+const T={CSAT:89,QA:95};let RAW=[],MODE='qa',PER=4;
+const $=i=>document.getElementById(i);
 const fp=v=>v==null?'—':v.toFixed(1)+'%';
-const ck=(v,t)=>v==null?'na':(v>=t?'ok':'no');
-function ach(a){const c=[];if(a.qa!=null)c.push(a.qa>=T.QA);if(a.csat!=null)c.push(a.csat>=T.CSAT);
-return c.length?c.every(Boolean):null;}
-/* prioritas coaching CSAT: not proper MAYORITAS dari bad case */
-function ccs(a){const b=a.badCases||[];const np=b.filter(x=>x.proper===false).length;
-const p=b.filter(x=>x.proper===true).length;return{np,p,pri:np>p,tot:b.length};}
-/* prioritas coaching QA: berturut-turut ATAU >1x dalam 4 minggu terakhir */
-function cqa(a){const h=(a.histQa||[]).slice(-4);
-const f=h.filter(x=>x.v<T.QA).length;let cons=false;
-for(let i=1;i<h.length;i++)if(h[i].v<T.QA&&h[i-1].v<T.QA){cons=true;break;}
-return{f,cons,pri:cons||f>1};}
-/* kualitas handle: %proper dari bad case */
-function handle(a){const b=a.badCases||[];const p=b.filter(x=>x.proper===true).length;
-return b.length?Math.round(p/b.length*1000)/10:null;}
-function ambTip(a){const h=a.ambHist||[];if(!h.length)return'Belum ada data AMB';
-return h.map(x=>x.period.replace(/^(\d{4})\1/,'$1')+': '+x.grade+' · skor '+
-(x.score??'—')+' · rank '+(x.rank??'—')+(x.pip?' · '+x.pip:'')).join('\n');}
+const ach=a=>{const c=[];if(a.qa!=null)c.push(a.qa>=T.QA);if(a.csat!=null)c.push(a.csat>=T.CSAT);
+ return c.length?c.every(Boolean):null;};
+const coachCsat=a=>{const b=a.badCases||[];const np=b.filter(x=>x.proper===false).length;
+ const p=b.filter(x=>x.proper===true).length;return{np,p,tot:b.length,pri:np>p};};
+const coachQa=a=>{const h=(a.histQa||[]).slice(-4);const f=h.filter(x=>x.v<T.QA).length;
+ let cs=false;for(let i=1;i<h.length;i++)if(h[i].v<T.QA&&h[i-1].v<T.QA){cs=true;break;}
+ return{f,cs,pri:cs||f>1};};
+const handle=a=>{const b=a.badCases||[];if(!b.length)return null;
+ return Math.round(b.filter(x=>x.proper===true).length/b.length*1000)/10;};
 
 fetch('data.json').then(r=>r.json()).then(d=>{
- RAW=d.agents||[];
- $('upd').textContent='Diperbarui '+new Date(d.updated).toLocaleString('id-ID',
- {dateStyle:'medium',timeStyle:'short'})+' · '+d.count+' agent';
+ RAW=d.agents||[];const N=RAW.length;
+ $('live').textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ $('srci').innerHTML=N+' agent · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
  [...new Set(RAW.map(a=>a.batch).filter(Boolean))].sort((x,y)=>x-y)
- .forEach(b=>$('batch').insertAdjacentHTML('beforeend','<option value="'+b+'">Batch '+b+'</option>'));
- sum();ren();topCases();
-}).catch(e=>$('upd').textContent='Gagal memuat data.json: '+e);
+  .forEach(b=>$('batch').insertAdjacentHTML('beforeend','<option>'+b+'</option>'));
+ sum();rank();amb();heat();coach();dsat();
+}).catch(e=>{$('srci').textContent='Gagal memuat data.json';});
 
+/* ---------- RINGKASAN ---------- */
 function sum(){const wq=RAW.filter(a=>a.qa!=null),wc=RAW.filter(a=>a.csat!=null);
-const av=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
-$('cards').innerHTML=[['Total Agent',RAW.length,''],['Rata-rata QA',fp(av(wq,a=>a.qa)),''],
-['Rata-rata CSAT',fp(av(wc,a=>a.csat)),''],
-['Tidak Achieve',RAW.filter(a=>ach(a)===false).length,'color:#f87171'],
-['Grade A',RAW.filter(a=>a.ambGrade==='A').length,'color:#4ade80']
-].map(([k,v,s])=>'<div class="cd"><div class="k">'+k+'</div><div class="v" style="'+s+'">'+v+'</div></div>').join('');}
+ const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
+ const cq=avg(wq,a=>a.qa),cc=avg(wc,a=>a.csat);
+ const bad=RAW.reduce((s,a)=>s+(a.badCases||[]).length,0);
+ const surv=RAW.reduce((s,a)=>s+((a.badCases||[]).length+ (a.goodCases||[]).length),0);
+ const onT=wc.filter(a=>a.csat>=T.CSAT).length;
+ $('cards').innerHTML=[
+  ['CSAT tim',fp(cc),cc!=null&&cc<T.CSAT?'dn':'up','Gap target: '+fp(cc==null?null:cc-T.CSAT),true],
+  ['Rata-rata QA',cq==null?'—':cq.toFixed(1),cq!=null&&cq<T.QA?'dn':'up',wq.filter(a=>a.qa>=T.QA).length+' / '+wq.length+' agent achieve',false],
+  ['Survei bad (DSAT)',bad,'dn',(surv?Math.round(bad/surv*1000)/10:0)+'% dari seluruh survei',false],
+  ['Agent on target CSAT',onT+' / '+wc.length,'up','CSAT ≥ 89% minggu ini',false]
+ ].map(([k,v,cl,s,hl])=>'<div class="c'+(hl?' hl':'')+'"><div class="k">'+k+'</div><div class="v '+cl+'">'+v+
+  '</div><div class="s">'+s+'</div></div>').join('');
+ /* tren */
+ const W={};RAW.forEach(a=>(a.histQa||[]).forEach(x=>W[x.w]=1));
+ const ws=Object.keys(W).sort().slice(-12);
+ const pts=ws.map(w=>{const A=RAW.map(a=>(a.histQa||[]).find(x=>x.w===w)).filter(Boolean);
+  return{v:A.length?A.reduce((s,x)=>s+x.v,0)/A.length:null};});
+ $('chart').innerHTML=png(pts.map(p=>p.v),ws);
+ /* insight */
+ const cc2=cc==null?0:cc, gap=(cc2-T.CSAT).toFixed(1);
+ const pr=RAW.filter(a=>coachCsat(a).pri).length, qp=RAW.filter(a=>coachQa(a).pri).length;
+ const drv={};RAW.forEach(a=>(a.badCases||[]).forEach(x=>{if(x.driver)drv[x.driver]=(drv[x.driver]||0)+1;}));
+ const top=Object.entries(drv).sort((x,y)=>y[1]-x[1])[0];
+ $('insight').innerHTML=
+  '<div class="case">Tim '+(cc2<T.CSAT?'kurang '+Math.abs(gap)+' pp':'lewat '+gap+' pp')+' dari target CSAT'+
+  '<div class="m">CSAT tim '+fp(cc)+' · target '+T.CSAT+'%</div></div>'+
+  '<div class="case" style="border-left-color:#16a34a">'+(qp?'⚠ '+qp+' agent perlu coaching QA':'✓ Semua agent aman di QA')+
+  '<div class="m">Ambang QA ≥ 95%</div></div>'+
+  '<div class="case">'+(pr?pr+' agent prioritas coaching CSAT':'✓ Tidak ada prioritas CSAT')+
+  '<div class="m">Basis: mayoritas bad case tidak proper</div></div>'+
+  (top?'<div class="case">Penyumbang DSAT terbesar: <b>'+top[0]+'</b><div class="m">'+top[1]+' kasus bad</div></div>':'');
+}
+function png(vals,labels){const W=420,H=130,p=22;
+ const ok=vals.filter(v=>v!=null);if(!ok.length)return '<div class="sub">Belum ada data</div>';
+ const mn=Math.min(...ok,86)-1,mx=Math.max(...ok,T.QA)+1;
+ const X=i=>p+i*((W-p-8)/Math.max(vals.length-1,1));
+ const Y=v=>H-18-(v-mn)/(mx-mn)*(H-38);
+ let d='',dot='';
+ vals.forEach((v,i)=>{if(v==null)return;d+=(d?' L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);
+  dot+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.4" fill="#ee4d2d"/>';});
+ const ty=Y(T.QA),ly=Y(T.CSAT);
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+
+  '<line x1="'+p+'" y1="'+ly+'" x2="'+(W-8)+'" y2="'+ly+'" stroke="#ee4d2d" stroke-dasharray="4 4" stroke-width="1" opacity=".55"/>'+
+  '<line x1="'+p+'" y1="'+ty+'" x2="'+(W-8)+'" y2="'+ty+'" stroke="#16a34a" stroke-dasharray="4 4" stroke-width="1" opacity=".55"/>'+
+  '<path d="'+d+'" fill="none" stroke="#ee4d2d" stroke-width="1.8"/>'+dot+
+  labels.filter((_,i)=>i%2===0).map((l,i)=>'<text x="'+X(i*2).toFixed(0)+'" y="'+(H-4)+
+  '" font-size="7" fill="#8a8a8f" text-anchor="middle">'+l.replace(/^\d{4}-/,'')+'</text>').join('')+
+  '</svg>';
+}
 
-function ren(){const q=$('q').value.toLowerCase(),bt=$('batch').value,st=$('status').value,sk=$('sort').value;
-let L=RAW.filter(a=>{if(q&&!a.name.toLowerCase().includes(q))return false;
- if(bt&&a.batch!==bt)return false;
- if(st==='ok'&&ach(a)!==true)return false;
- if(st==='no'&&ach(a)!==false)return false;return true;});
- /* Ranking QA: selalu achieve di atas, paling banyak tidak achieve di bawah */
- L.sort((x,y)=>{if(sk==='name')return x.name.localeCompare(y.name);
-  if(sk==='sort')return 0;
-  if(sk==='csat')return (y.csat||0)-(x.csat||0);
-  if(sk==='handle')return (handle(y)||0)-(handle(x)||0);
-  const ax=ach(x)===true?1:0, ay=ach(y)===true?1:0;
-  if(ax!==ay)return ay-ax;return (y.qa||0)-(x.qa||0);});
- $('rows').innerHTML=L.map((a,i)=>{const s=ach(a),c1=ccs(a),c2=cqa(a);
+/* ---------- RANKING ---------- */
+function rank(){const q='',bt=$('batch').value,st=$('st').value;
+ let L=RAW.filter(a=>(!bt||a.batch===bt)&&(st!=='ok'||ach(a)===true)&&(st!=='no'||ach(a)===false));
+ L.sort((x,y)=>{if(MODE==='csat')return (y.csat||0)-(x.csat||0);
+  if(MODE==='handle')return (handle(y)||0)-(handle(x)||0);
+  const ax=ach(x)===true?1:0,ay=ach(y)===true?1:0;if(ax!==ay)return ay-ax;
+  return (y.qa||0)-(x.qa||0);});
+ $('rows').innerHTML=L.map((a,i)=>{const s=ach(a),c1=coachCsat(a),c2=coachQa(a);
   const co=[];if(c1.pri)co.push('CSAT');if(c2.pri)co.push('QA');
-  return '<tr><td class="na">'+(i+1)+'</td><td><b>'+a.name+'</b></td><td>'+(a.batch||'—')+'</td>'+
-  '<td class="'+ck(a.csat,T.CSAT)+'">'+fp(a.csat)+'</td>'+
-  '<td class="'+ck(a.qa,T.QA)+'">'+fp(a.qa)+'</td><td>'+(a.prod??'—')+'</td>'+
-  '<td><span class="tip badge g-'+(a.ambGrade||'')+'" data-t="'+ambTip(a)+'">'+(a.ambGrade||'—')+'</span></td>'+
-  '<td class="na">'+(a.rank??'—')+'</td>'+
-  '<td>'+(s===null?'<span class="badge g-">—</span>':s?'<span class="badge p-ok">Achieve</span>':
-  '<span class="badge p-no">Tidak Achieve</span>')+'</td>'+
-  '<td class="na">'+(a.pip||'—')+'</td>'+
-  '<td>'+(co.length?'<span class="badge p-no">'+co.join(' + ')+'</span>':'<span class="na">—</span>')+
-  '</td></tr>';}).join('')||'<tr><td colspan="11" class="na" style="text-align:center;padding:24px">Tidak ada data</td></tr>';
+  const bc=(a.badCases||[]).length,gc=(a.goodCases||[]).length;
+  return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
+  '<td class="ag"><b>'+a.name+'</b><span>'+[a.batch?'Batch '+a.batch:'',(bc+gc)<20?'sampel kecil':'']
+   .filter(Boolean).join(' · ')+'</span></td>'+
+  '<td>'+(bc+gc)+'</td><td>'+(bc||'—')+'</td>'+
+  '<td style="color:'+(a.csat==null?'#8a8a8f':a.csat>=T.CSAT?'#16a34a':'#ee4d2d')+';font-weight:600">'+fp(a.csat)+'</td>'+
+  '<td style="color:'+(a.qa==null?'#8a8a8f':a.qa>=T.QA?'#16a34a':'#ee4d2d')+';font-weight:600">'+(a.qa==null?'—':a.qa.toFixed(1))+'</td>'+
+  '<td>'+(a.prod??'—')+'</td>'+
+  '<td><span class="bd tip g'+(a.ambGrade||'x')+'" data-t="'+ambTip(a)+'">'+(a.ambGrade||'—')+'</span></td>'+
+  '<td>'+(s===null?'<span class="bd gx">—</span>':s?'<span class="bd ok">Achieve</span>':'<span class="bd no">Tidak achieve</span>')+'</td>'+
+  '<td style="color:#8a8a8f">'+(a.pip||'—')+'</td>'+
+  '<td>'+(co.length?'<span class="bd no">'+co.join(' + ')+'</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';}).join('');
+}
+function ambTip(a){const h=a.ambHist||[];if(!h.length)return'Belum ada data AMB';
+ return h.map(x=>per(x.period)+' · '+x.grade+' · skor '+(x.score??'—')+
+  ' · rank '+(x.rank??'—')+(x.pip?' · '+x.pip:'')).join('\n');}
+const per=p=>String(p||'').replace(/^(\d{4})\1/,'$1');
 
- const pcs=RAW.filter(a=>ccs(a).pri),pqa=RAW.filter(a=>cqa(a).pri);
- $('ccsat').innerHTML=pcs.length?pcs.map(a=>{const c=ccs(a);
-  return '<span class="chip">'+a.name+' <b>('+c.np+'/'+c.tot+' not proper)</b></span>';}).join(''):
-  '<span class="na">Tidak ada agent prioritas CSAT 🎉</span>';
- $('cqa').innerHTML=pqa.length?pqa.map(a=>{const c=cqa(a);
-  return '<span class="chip">'+a.name+' <b>('+c.f+'× gagal'+ (c.cons?' · berturut':'')+')</b></span>';}).join(''):
-  '<span class="na">Tidak ada agent prioritas QA 🎉</span>';
+/* ---------- AMB & PIP ---------- */
+function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
+ RAW.forEach(a=>{if(cnt[a.ambGrade]!=null)cnt[a.ambGrade]++;
+  if(/remind/i.test(a.pip||''))rem++;else if(/pip/i.test(a.pip||''))pip++;});
+ $('gradeCards').innerHTML=[['A',cnt.A],['B',cnt.B],['C',cnt.C],['D',cnt.D],
+  ['PIP berjalan',pip],['Remind',rem]].map(([k,v])=>
+  '<div class="c" style="text-align:center"><div class="v">'+v+'</div><div class="k">'+k+'</div></div>').join('');
+ /* periode kolom (terbaru di kanan) */
+ const cols=new Set();RAW.forEach(a=>(a.ambHist||[]).forEach(x=>cols.add(x.period)));
+ const cs=[...cols].sort().slice(-12);
+ $('ambHead').innerHTML='<th style="text-align:left">Agent</th>'+
+  cs.map(p=>'<th>'+per(p).slice(2)+'</th>').join('')+'<th>Status PIP</th>';
+ const L=[...RAW].sort((x,y)=>(y.ambHist&&y.ambHist[0]?y.ambHist[0].period:'')<
+  (x.ambHist&&x.ambHist[0]?x.ambHist[0].period:'')?1:-1).slice(0,26);
+ $('ambBody').innerHTML=L.map(a=>{const m={};(a.ambHist||[]).forEach(x=>m[x.period]=x);
+  return '<tr><td class="ag2"><b>'+a.name+'</b><div style="font-size:9px;color:#8a8a8f">'+
+   (a.batch?'Batch '+a.batch:'')+'</div></td>'+
+   cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
+    const t=per(p)+' · '+x.grade+' · skor '+(x.score??'—');
+    return '<td class="tip g'+(x.grade||'x')+'" data-t="'+t+'">'+x.grade+'</td>';}).join('')+
+   '<td>'+(a.pip?'<span class="bd '+(/remind/i.test(a.pip)?'wn':'no')+'">'+a.pip+'</span>':
+    '<span style="color:#8a8a8f">Tidak ada PIP</span>')+'</td></tr>';}).join('');
+ const P=RAW.filter(a=>a.pip);
+ $('pips').innerHTML=P.length?P.map(a=>'<span class="chip">'+a.name+' <b>'+a.pip+'</b></span>').join(''):
+  '<span style="color:#8a8a8f">Tidak ada PIP berjalan 🎉</span>';
 }
 
-function topCases(){const bad={},good={};
- RAW.forEach(a=>(a.badCases||[]).forEach(c=>{if(c.proper===false&&c.driver)
-  bad[c.driver]=(bad[c.driver]||0)+1;}));
- RAW.forEach(a=>(a.goodCases||[]).forEach(c=>{if(c.summary)
-  good[c.summary.slice(0,90)]=(good[c.summary.slice(0,90)]||0)+1;}));
- const top=(o,n)=>Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,n);
- $('tbad').innerHTML=top(bad,6).map(([k,v])=>'<div class="case">'+k+
-  '<div class="cid">'+v+' kasus</div></div>').join('')||'<span class="na">Belum ada data</span>';
- $('tgood').innerHTML=Object.entries(good).slice(0,4).map(([k,v])=>'<div class="case">'+k+
-  '<div class="cid">'+v+' kasus</div></div>').join('')||'<span class="na">Belum ada data</span>';
+/* ---------- HEATMAP CSAT ---------- */
+function heat(){const W={};RAW.forEach(a=>(a.histQa||[]).forEach(x=>W[x.w]=1));
+ const ws=Object.keys(W).sort().slice(-10);
+ $('csHead').innerHTML='<th style="text-align:left">Agent</th>'+ws.map(w=>'<th>'+w.replace(/^\d{4}-/,'')+'</th>').join('');
+ const L=[...RAW].filter(a=>a.csat!=null).sort((x,y)=>(y.csat||0)-(x.csat||0)).slice(0,20);
+ $('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
+  ws.map(w=>{const x=(a.histQa||[]).find(y=>y.w===w);
+   if(w!==a.qaWeek)return '<td class="hn">·</td>';
+   const v=a.csat;if(v==null)return '<td class="hn">·</td>';
+   const c=v>=T.CSAT?'h1':v>=86?'h2':'h3';
+   return '<td class="'+c+'">'+v.toFixed(0)+'</td>';}).join('')+'</tr>').join('');
 }
-['q','batch','status','sort'].forEach(i=>$(i).addEventListener('input',ren));
+
+/* ---------- COACHING ---------- */
+function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coachQa(a).pri);
+ $('coachCsat').innerHTML=cs.length?cs.map(a=>{const c=coachCsat(a);
+  return '<span class="chip">'+a.name+' <b>'+c.np+'/'+c.tot+' not proper</b></span>';}).join(''):
+  '<span style="color:#8a8a8f">Tidak ada agent prioritas CSAT 🎉</span>';
+ $('coachQa').innerHTML=qa.length?qa.map(a=>{const c=coachQa(a);
+  return '<span class="chip">'+a.name+' <b>'+c.f+'× gagal'+(c.cs?' · berturut':'')+'</b></span>';}).join(''):
+  '<span style="color:#8a8a8f">Tidak ada agent prioritas QA 🎉</span>';
+}
+
+/* ---------- DSAT ---------- */
+function dsat(){const d={},g={};
+ RAW.forEach(a=>(a.badCases||[]).forEach(x=>{if(x.proper===false&&x.driver)d[x.driver]=(d[x.driver]||0)+1;}));
+ RAW.forEach(a=>(a.goodCases||[]).forEach(x=>{if(x.summary){const s=x.summary.slice(0,80);
+  g[s]=(g[s]||0)+1;}}));
+ const top=Object.entries(d).sort((x,y)=>y[1]-x[1]).slice(0,12);
+ const mx=top.length?top[0][1]:1;
+ $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l">'+k+
+  '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
+  '<span style="color:#8a8a8f">Belum ada kasus bad proper=0</span>';
+ $('good').innerHTML=Object.entries(g).slice(0,6).map(([k,v])=>'<div class="case" style="border-left-color:#16a34a">'+
+  k+'<div class="m">'+v+' kasus</div></div>').join('')||'<span style="color:#8a8a8f">Belum ada data</span>';
+}
+
+/* ---------- UI ---------- */
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
+ document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('on'));
+ document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+ a.classList.add('on');$('v-'+a.getAttribute('href').slice(1)).classList.add('on');
+});
+$('batch').onchange=rank;$('st').onchange=rank;
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');MODE=b.dataset.m;rank();});
+function dl(){const L=[...RAW].sort((x,y)=>(y.qa||0)-(x.qa||0));
+ const csv='Agent,Batch,CSAT,QA,Prod,AMB,Status,PIP\n'+L.map(a=>[a.name,a.batch,fp(a.csat),
+  a.qa??'',a.prod??'',a.ambGrade,ach(a)?'Achieve':'Tidak achieve',a.pip].join(',')).join('\n');
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ const t=document.createElement('a');t.href=u;t.download='ranking-mrp.csv';t.click();}
 </script></body></html>
