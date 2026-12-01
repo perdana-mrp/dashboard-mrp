@@ -182,7 +182,7 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
  <section class="view" id="v-dsat">
   <div class="g2">
    <div class="pn"><h2>Driver DSAT (L3 reason code)</h2>
-    <div class="sub">Penyumbang kasus Bad CSAT terbesar pada periode terpilih</div><div id="drv"></div></div>
+    <div class="sub">Penyumbang kasus Bad CSAT terbesar</div><div id="drv"></div></div>
    <div class="pn"><h2>💚 Top Case Good CSAT</h2>
     <div class="sub">Contoh handle terbaik</div><div id="good"></div></div>
   </div>
@@ -215,18 +215,12 @@ const md=(a,b)=>{if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b
 /* ---------- daftar minggu ---------- */
 const yearWeeks=()=>{const a=[];for(let i=1;i<=53;i++)a.push('W'+String(i).padStart(2,'0'));return a;};
 function allWeeks(){const s=new Set();
- RAW.forEach(a=>{(a.histCsat||[]).forEach(x=>x.w&&s.add(x.w));(a.histQa||[]).forEach(x=>x.w&&s.add(x.w)));});
+ RAW.forEach(a=>{(a.histCsat||[]).forEach(x=>x.w&&s.add(x.w));(a.histQa||[]).forEach(x=>x.w&&s.add(x.w));});
  return [...s].sort();}
 function yearDataWeeks(){return allWeeks().filter(w=>yrOf(w)===YR);}
 function activeWeeks(){if(!RNG.f||!RNG.t)return yearDataWeeks();
  return allWeeks().filter(w=>w>=RNG.f&&w<=RNG.t);}
-/* normalisasi label minggu: "W22" -> "2026-W22" */
-function normW(w){const s=String(w||'');if(!s)return '';
- if(/^\d{4}-W\d+$/.test(s))return s;
- const m=s.match(/W(\d+)/);if(m)return YR+'-W'+(m[1].length<2?'0'+m[1]:m[1]);
- return s;}
-function inR(w){if(!RNG.f||!RNG.t)return true;if(!w)return true;
- const k=normW(w);return k>=RNG.f&&k<=RNG.t;}
+function inR(w){if(!RNG.f||!RNG.t)return true;return !w||(w>=RNG.f&&w<=RNG.t);}
 function rangeLabel(){if(!RNG.f||!RNG.t)return YR+' (semua)';
  const a=wkShort(RNG.f),b=wkShort(RNG.t);
  return a===b?YR+' '+a:YR+' '+a+' s/d '+b;}
@@ -387,13 +381,18 @@ function sum(){
  const cc2=cc==null?0:cc,gap=(cc2-T.CSAT).toFixed(1);
  const pr=RAW.filter(a=>coachCsat(a).pri).length;
  const qbad=wq.filter(a=>avgQA(a)<T.QA).length;
+ const drv={};RAW.forEach(a=>bc(a).forEach(x=>{if(x.proper===false&&x.driver)drv[x.driver]=(drv[x.driver]||0)+1;}));
+ const top=Object.entries(drv).sort((x,y)=>y[1]-x[1])[0];
  $('insight').innerHTML=
   '<div class="case">Tim '+(cc2<T.CSAT?'kurang '+Math.abs(gap)+' pp':'lewat '+gap+' pp')+' dari target CSAT'+
   '<div class="m">CSAT tim '+fp(cc)+' · target '+T.CSAT+'% · '+rangeLabel()+'</div></div>'+
   '<div class="case" style="border-left-color:#16a34a">'+(qbad?'⚠ '+qbad+' agent di bawah target QA':'✓ Semua aman di QA')+
   '<div class="m">Ambang QA ≥ 95% · '+rangeLabel()+'</div></div>'+
   '<div class="case">'+(pr?pr+' agent prioritas coaching CSAT':'✓ Tidak ada prioritas CSAT')+
-  '<div class="m">Basis: mayoritas bad case not proper di periode ini</div></div>';}
+  '<div class="m">Basis: mayoritas bad case not proper di periode ini</div></div>'+
+  (top?'<div class="case">Driver DSAT terbesar: <b>'+top[0]+'</b><div class="m">'+top[1]+' kasus</div></div>':
+   '<div class="case" style="border-left-color:#8a8a8f">Tidak ada bad case not proper di periode ini'+
+   '<div class="m">Driver DSAT kosong</div></div>');}
 
 /* ============ RANKING ============ */
 function rank(){
@@ -500,18 +499,14 @@ function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coach
   return '<span class="chip">'+a.name+' <b>'+c.f+'× gagal'+(c.cs?' · berturut':'')+'</b></span>';}).join(''):
   '<span style="color:#8a8a8f">Tidak ada prioritas QA 🎉</span>';}
 
-/* Driver DSAT: hitung SEMUA bad CSAT di periode, bukan cuma yang not proper */
 function dsat(){const d={},g={};
- RAW.forEach(a=>bc(a).forEach(x=>{if(x.driver)d[x.driver]=(d[x.driver]||0)+1;}));
+ RAW.forEach(a=>bc(a).forEach(x=>{if(x.proper===false&&x.driver)d[x.driver]=(d[x.driver]||0)+1;}));
  RAW.forEach(a=>(a.goodCases||[]).filter(x=>inR(x.week)).forEach(x=>{
   if(x.summary){const s=x.summary.slice(0,80);g[s]=(g[s]||0)+1;}}));
  const top=Object.entries(d).sort((x,y)=>y[1]-x[1]).slice(0,12),mx=top.length?top[0][1]:1;
  $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l">'+k+
   '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
-  '<span style="color:#8a8a8f">Belum ada bad CSAT pada periode ini</span>';
- const tot=Object.values(d).reduce((s,v)=>s+v,0);
- if(tot)$('drv').insertAdjacentHTML('beforeend','<div class="sub" style="margin:8px 0 0">Total '+tot+
-  ' kasus bad CSAT · '+rangeLabel()+'</div>');
+  '<span style="color:#8a8a8f">Belum ada kasus bad not proper</span>';
  $('good').innerHTML=Object.entries(g).slice(0,6).map(([k,v])=>'<div class="case" style="border-left-color:#16a34a">'+
   k+'<div class="m">'+v+' kasus</div></div>').join('')||'<span style="color:#8a8a8f">Belum ada data</span>';}
 
