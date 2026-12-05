@@ -93,7 +93,7 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
   <a href="#amb">♞ AMB &amp; PIP</a>
   <a href="#heatmap">▩ Heatmap</a>
   <a href="#coaching">◈ Prioritas coaching</a>
-  <a href="#dsat">◐ Driver DSAT</a>
+  <a href="#dsat">◐ TOP Case BAD CSAT</a>
  </nav>
  <div class="src"><b>Sumber data</b>Google Sheets (live)<div id="srci" style="margin-top:4px">—</div></div>
 </aside>
@@ -181,8 +181,8 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
 
  <section class="view" id="v-dsat">
   <div class="g2">
-   <div class="pn"><h2>Driver DSAT (L3 reason code)</h2>
-    <div class="sub">Penyumbang kasus Bad CSAT terbesar</div><div id="drv"></div></div>
+   <h2>TOP Case BAD CSAT</h2>
+    <div class="sub">L3 Reason Code terbanyak dari kasus Bad CSAT · ikut periode terpilih</div>
    <div class="pn"><h2>💚 Top Case Good CSAT</h2>
     <div class="sub">Contoh handle terbaik</div><div id="good"></div></div>
   </div>
@@ -381,7 +381,7 @@ function sum(){
  const cc2=cc==null?0:cc,gap=(cc2-T.CSAT).toFixed(1);
  const pr=RAW.filter(a=>coachCsat(a).pri).length;
  const qbad=wq.filter(a=>avgQA(a)<T.QA).length;
- const drv={};RAW.forEach(a=>bc(a).forEach(x=>{if(x.proper===false&&x.driver)drv[x.driver]=(drv[x.driver]||0)+1;}));
+ const drv=badL3();
  const top=Object.entries(drv).sort((x,y)=>y[1]-x[1])[0];
  $('insight').innerHTML=
   '<div class="case">Tim '+(cc2<T.CSAT?'kurang '+Math.abs(gap)+' pp':'lewat '+gap+' pp')+' dari target CSAT'+
@@ -391,7 +391,7 @@ function sum(){
   '<div class="case">'+(pr?pr+' agent prioritas coaching CSAT':'✓ Tidak ada prioritas CSAT')+
   '<div class="m">Basis: mayoritas bad case not proper di periode ini</div></div>'+
   (top?'<div class="case">Driver DSAT terbesar: <b>'+top[0]+'</b><div class="m">'+top[1]+' kasus</div></div>':
-   '<div class="case" style="border-left-color:#8a8a8f">Tidak ada bad case not proper di periode ini'+
+   '<div class="case" style="border-left-color:#8a8a8f">Tidak ada bad case di periode ini'+
    '<div class="m">Driver DSAT kosong</div></div>');}
 
 /* ============ RANKING ============ */
@@ -499,17 +499,18 @@ function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coach
   return '<span class="chip">'+a.name+' <b>'+c.f+'× gagal'+(c.cs?' · berturut':'')+'</b></span>';}).join(''):
   '<span style="color:#8a8a8f">Tidak ada prioritas QA 🎉</span>';}
 
-function dsat(){const d={},g={};
- RAW.forEach(a=>bc(a).forEach(x=>{if(x.proper===false&&x.driver)d[x.driver]=(d[x.driver]||0)+1;}));
+function badL3(){const m={},seen={};
+ RAW.forEach(a=>bc(a).forEach(x=>{const k=x.driver||x.l3;if(!k)return;
+  const id=x.case||k;if(seen[id])return;seen[id]=1;m[k]=(m[k]||0)+1;}));
+ return m;}
+function dsat(){const d=badL3(),g={};
  RAW.forEach(a=>(a.goodCases||[]).filter(x=>inR(x.week)).forEach(x=>{
   if(x.summary){const s=x.summary.slice(0,80);g[s]=(g[s]||0)+1;}}));
  const top=Object.entries(d).sort((x,y)=>y[1]-x[1]).slice(0,12),mx=top.length?top[0][1]:1;
- $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l">'+k+
+ $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
   '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
-  '<span style="color:#8a8a8f">Belum ada kasus bad not proper</span>';
- $('good').innerHTML=Object.entries(g).slice(0,6).map(([k,v])=>'<div class="case" style="border-left-color:#16a34a">'+
-  k+'<div class="m">'+v+' kasus</div></div>').join('')||'<span style="color:#8a8a8f">Belum ada data</span>';}
-
+  '<span style="color:#8a8a8f">Belum ada kasus bad CSAT di periode ini</span>';
+                
 /* ---------- event ---------- */
 document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
  e.preventDefault();
