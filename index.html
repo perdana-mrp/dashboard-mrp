@@ -109,10 +109,9 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
 
  <div class="filt">
   <select id="yr" class="yr"></select>
-  <div class="fg" id="per">
+<div class="fg" id="per">
    <button data-p="4">4 mgg</button>
    <button data-p="8">8 mgg</button>
-   <button data-p="13">13 mgg</button>
   </div>
   <select id="wf"></select>
   <span class="sd">s/d</span>
@@ -204,7 +203,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/@.*$/,'')
  .replace(/^(vads|ugbm|sss|adts)/,'').replace(/[._\-\s]/g,'');
 const RKEYS=ROSTER.map(norm);
 const T={CSAT:89,QA:95};
-let RAW=[],MODE='qa',YR='2026',RNG={f:'',t:''};
+let RAW=[],MODE='qa',YR='2026',RNG={f:'',t:''},PRESET=true;
 const $=i=>document.getElementById(i);
 const fp=v=>v==null?'—':v.toFixed(1)+'%';
 const per=p=>String(p||'').replace(/^(\d{4})\1/,'$1');
@@ -266,7 +265,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   ' · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
  const AW=allWeeks();
  YR=AW.length?yrOf(AW[AW.length-1]):'2026';
- renderYears();setPreset(4);refresh();
+ renderYears();setPreset(1);refresh();
 }).catch(e=>{$('srci').textContent='Gagal memuat data.json';});
 
 /* ---------- kontrol tahun & minggu ---------- */
@@ -280,12 +279,14 @@ function renderYears(){const Y=dataYears();
  if(Y.indexOf(YR)<0)YR=Y[Y.length-1]||'2026';
  $('yr').innerHTML=Y.map(y=>'<option value="'+y+'"'+(y===YR?' selected':'')+'>'+y+'</option>').join('');}
 function renderRange(){
- const W=yearWeeks();
- $('wf').innerHTML=W.map(w=>{const k=YR+'-'+w;
-  return '<option value="'+k+'"'+(k===RNG.f?' selected':'')+'>'+w+'</option>';}).join('');
- $('wt').innerHTML=W.map(w=>{const k=YR+'-'+w;
-  return '<option value="'+k+'"'+(k===RNG.t?' selected':'')+'>'+w+'</option>';}).join('');}
+ const W=yearWeeks(),blank='<option value="">—</option>';
+  const fs=PRESET?'':RNG.f, ts=PRESET?'':RNG.t;
+ $('wf').innerHTML=blank+W.map(w=>{const k=YR+'-'+w;
+  return '<option value="'+k+'"'+(k===fs?' selected':'')+'>'+w+'</option>';}).join('');
+ $('wt').innerHTML=blank+W.map(w=>{const k=YR+'-'+w;
+  return '<option value="'+k+'"'+(k===ts?' selected':'')+'>'+w+'</option>';}).join('');}
 function setPreset(n){
+ PRESET=true;
  const A=yearDataWeeks();
  if(!A.length){RNG={f:YR+'-W01',t:YR+'-W53'};}
  else{RNG.t=A[A.length-1];RNG.f=A[Math.max(0,A.length-n)];}
@@ -543,11 +544,11 @@ document.querySelectorAll('#per button').forEach(b=>b.onclick=()=>{
 $('yr').onchange=()=>{YR=$('yr').value;
  document.querySelectorAll('#per button').forEach(x=>x.classList.remove('on'));
  setPreset(4);refresh();};
-$('wf').onchange=()=>{RNG.f=$('wf').value;
+$('wf').onchange=()=>{const v=$('wf').value;if(!v)return;PRESET=false;RNG.f=v;
  if(RNG.f>RNG.t){RNG.t=RNG.f;renderRange();}
  document.querySelectorAll('#per button').forEach(x=>x.classList.remove('on'));
  refresh();};
-$('wt').onchange=()=>{RNG.t=$('wt').value;
+$('wt').onchange=()=>{const v=$('wt').value;if(!v)return;PRESET=false;RNG.t=v;
  if(RNG.t<RNG.f){RNG.f=RNG.t;renderRange();}
  document.querySelectorAll('#per button').forEach(x=>x.classList.remove('on'));
  refresh();};
