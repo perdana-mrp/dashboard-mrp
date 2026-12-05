@@ -209,6 +209,47 @@ const RKEYS=ROSTER.map(norm);
 const T={CSAT:89,QA:95};
 let RAW=[],MODE='qa',YR='2026',RNG={f:'',t:''},PRESET=true,AMB_SEL='';
 const $=i=>document.getElementById(i);
+
+/* ===== PIP state machine ===== */
+const PIP_LV = ['Normal','Remind','PIP 1','PIP 2','PIP 3','Final PIP'];
+const PIP_CO = ['#9ca3af','#eab308','#f97316','#ea580c','#dc2626','#7f1d1d'];
+
+function computePIP(agents){
+  const set = new Set();
+  agents.forEach(a => (a.ambHist||[]).forEach(x => set.add(x.period)));
+  const ALL = [...set].sort();
+
+  const res = {};
+  agents.forEach(a => {
+    const g = {};
+    (a.ambHist||[]).forEach(x => g[x.period] = x.grade);
+
+    let lv = 0, lastD = -1;
+    const timeline = [];
+
+    ALL.forEach((p, i) => {
+      if (g[p] === 'D') {
+        lv = Math.min(lv + 1, 5);
+        lastD = i;
+      } else if (lv > 0 && lv < 5) {
+        const wash = (lv === 1) ? 1 : 13;
+        if (lastD >= 0 && (i - lastD) >= wash) { lv = 0; lastD = -1; }
+      }
+      timeline.push({ period: p, level: lv });
+    });
+
+    const cur = timeline.length ? timeline[timeline.length-1].level : 0;
+    res[a.email] = { level: cur, status: PIP_LV[cur], timeline };
+  });
+  return res;
+}
+
+function pipBadge(st){
+  const lv = PIP_LV.indexOf(st || 'Normal');
+  return `<span style="display:inline-block;padding:1px 6px;margin-left:6px;
+    border-radius:9px;font-size:10px;font-weight:700;color:#fff;
+    background:${PIP_CO[lv]}">${PIP_LV[lv]}</span>`;
+}
 const fp=v=>v==null?'—':v.toFixed(1)+'%';
 const per=p=>String(p||'').replace(/^(\d{4})\1/,'$1');
 const wkShort=w=>String(w||'').replace(/^\d{4}-/,'');
