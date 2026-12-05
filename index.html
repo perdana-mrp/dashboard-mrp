@@ -541,6 +541,7 @@ function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
   K(a)==null?'':K(a).toFixed(2)].join(',')).join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  const t=document.createElement('a');t.href=u;t.download='ranking-mrp.csv';t.click();}
+</script>
 <script>
 /* --- Info terakhir upload data --- */
 (function(){
@@ -563,3 +564,4 @@ function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
 })();
 </script>
 </body></html>
+
