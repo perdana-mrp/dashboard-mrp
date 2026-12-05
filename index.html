@@ -228,11 +228,11 @@ function rangeLabel(){if(!RNG.f||!RNG.t)return YR+' (semua)';
 
 /* ---------- metrik (ikut periode) ---------- */
 function avgQA(a){const h=(a.histQa||[]).filter(x=>inR(x.w));
- if(!h.length)return a.qa==null?null:a.qa;
+ if(!h.length)return null;
  const v=h.map(x=>x.v).filter(x=>x!=null);
  return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;}
 function avgCS(a){const h=(a.histCsat||[]).filter(x=>inR(x.w));
- if(!h.length)return a.csat==null?null:a.csat;
+ if(!h.length)return null;
  const v=h.map(x=>x.pct).filter(x=>x!=null);
  return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;}
 function sampleQA(a){const h=(a.histQa||[]).filter(x=>inR(x.w));
