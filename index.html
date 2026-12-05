@@ -149,6 +149,10 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
  </section>
 
  <section class="view" id="v-amb">
+  <div class="filt" style="margin-bottom:10px">
+   <b style="font-size:11px;color:#3c3c43">Filter AMB</b>
+   <select id="ambBw"></select>
+  </div>
   <div class="cards" id="gradeCards" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div>
   <div class="pn"><h2>Heatmap grade AMB × biweekly</h2>
    <div class="sub">Terbaru di kanan · hover sel untuk detail skor</div>
@@ -203,7 +207,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/@.*$/,'')
  .replace(/^(vads|ugbm|sss|adts)/,'').replace(/[._\-\s]/g,'');
 const RKEYS=ROSTER.map(norm);
 const T={CSAT:89,QA:95};
-let RAW=[],MODE='qa',YR='2026',RNG={f:'',t:''},PRESET=true;
+let RAW=[],MODE='qa',YR='2026',RNG={f:'',t:''},PRESET=true,AMB_SEL='';
 const $=i=>document.getElementById(i);
 const fp=v=>v==null?'—':v.toFixed(1)+'%';
 const per=p=>String(p||'').replace(/^(\d{4})\1/,'$1');
@@ -461,7 +465,13 @@ function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
   ['PIP berjalan',pip],['Remind',rem]].map(([k,v])=>
   '<div class="c" style="text-align:center"><div class="v">'+v+'</div><div class="k">'+k+'</div></div>').join('');
  const cols=new Set();RAW.forEach(a=>(a.ambHist||[]).forEach(x=>cols.add(x.period)));
- const cs=[...cols].sort().slice(-12);
+ const allP=[...cols].sort();
+ const sel=$('ambBw');
+ if(sel&&sel.dataset.p!==allP.join(',')){sel.dataset.p=allP.join(',');
+  sel.innerHTML='<option value="">Semua biweekly</option>'+allP.slice().reverse()
+   .map(p=>'<option value="'+p+'"'+(p===AMB_SEL?' selected':'')+'>'+per(p)+'</option>').join('');}
+ const cs=AMB_SEL?allP.filter(p=>p===AMB_SEL):allP;
+
  $('ambHead').innerHTML='<th style="text-align:left">Agent</th>'+
   cs.map(p=>'<th>'+per(p).slice(2)+'</th>').join('')+'<th>Status PIP</th>';
  $('ambBody').innerHTML=[...RAW].sort((x,y)=>String(((y.ambHist||[])[0]||{}).period||'')
@@ -526,10 +536,6 @@ function dsat(){
  $('good').innerHTML=g.length?g.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
   '</div><div class="b"><i style="width:'+(v/gm*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
   '<span style="color:#8a8a8f">Belum ada kasus good CSAT di periode ini</span>';
- const b=Object.entries(badBpo()).sort((x,y)=>y[1]-x[1]),bm=b.length?b[0][1]:1;
- $('drvBpo').innerHTML=b.length?b.map(([k,v])=>'<div class="dbar"><div class="l">'+k+
-  '</div><div class="b"><i style="width:'+(v/bm*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
-  '<span style="color:#8a8a8f">Belum ada data</span>';
 }
           
 /* ---------- event ---------- */
@@ -552,8 +558,9 @@ $('wt').onchange=()=>{const v=$('wt').value;if(!v)return;PRESET=false;RNG.t=v;
  if(RNG.t<RNG.f){RNG.f=RNG.t;renderRange();}
  document.querySelectorAll('#per button').forEach(x=>x.classList.remove('on'));
  refresh();};
+$('ambBw').onchange=()=>{AMB_SEL=$('ambBw').value;amb();};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
+
  b.classList.add('on');MODE=b.dataset.m;rank();});
 function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
  const L=[...RAW].sort((x,y)=>(K(y)||0)-(K(x)||0));
