@@ -510,7 +510,7 @@ function dsat(){const d=badL3(),g={};
  $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
   '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
   '<span style="color:#8a8a8f">Belum ada kasus bad CSAT di periode ini</span>';
-                
+  }            
 /* ---------- event ---------- */
 document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
  e.preventDefault();
