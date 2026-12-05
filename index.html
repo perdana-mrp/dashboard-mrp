@@ -231,8 +231,8 @@ function computePIP(agents){
       if (g[p] === 'D') {
         lv = Math.min(lv + 1, 5);
         lastD = i;
-      } else if (lv > 0 && lv < 5) {
-        const wash = (lv === 1) ? 1 : 13;
+       } else if (g[p] !== undefined && lv > 0 && lv < 5) {
+       const wash = (lv === 1) ? 1 : 13;
         if (lastD >= 0 && (i - lastD) >= wash) { lv = 0; lastD = -1; }
       }
       timeline.push({ period: p, level: lv });
