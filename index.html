@@ -504,14 +504,33 @@ function badL3(){const m={},seen={};
  RAW.forEach(a=>bc(a).forEach(x=>{const k=x.driver||x.l3;if(!k)return;
   const id=x.case||k;if(seen[id])return;seen[id]=1;m[k]=(m[k]||0)+1;}));
  return m;}
-function dsat(){const d=badL3(),g={};
+function goodL3(){const m={},seen={};
  RAW.forEach(a=>(a.goodCases||[]).filter(x=>inR(x.week)).forEach(x=>{
-  if(x.summary){const s=x.summary.slice(0,80);g[s]=(g[s]||0)+1;}}));
-const top=Object.entries(d).sort((x,y)=>y[1]-x[1]),mx=top.length?top[0][1]:1;
- $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
+  const k=x.driver||x.l3;if(!k)return;
+  const id=x.case||k;if(seen[id])return;seen[id]=1;m[k]=(m[k]||0)+1;}));
+ return m;}
+function bpoOf(e){const s=String(e||'');return /^vads/.test(s)?'VADS':
+ /^ugbm/.test(s)?'UGBM':/^sss/.test(s)?'SAPTA':/^adts/.test(s)?'ADTS':'Lainnya';}
+function badBpo(){const m={},seen={};
+ RAW.forEach(a=>bc(a).forEach(x=>{const k=x.driver||x.l3;if(!k)return;
+  const id=x.case||k;if(seen[id])return;seen[id]=1;
+  const b=bpoOf(a.email);m[b]=(m[b]||0)+1;}));
+ return m;}
+function dsat(){
+ const d=Object.entries(badL3()).sort((x,y)=>y[1]-x[1]),mx=d.length?d[0][1]:1;
+ $('drv').innerHTML=d.length?d.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
   '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
   '<span style="color:#8a8a8f">Belum ada kasus bad CSAT di periode ini</span>';
-  }            
+ const g=Object.entries(goodL3()).sort((x,y)=>y[1]-x[1]).slice(0,10),gm=g.length?g[0][1]:1;
+ $('good').innerHTML=g.length?g.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
+  '</div><div class="b"><i style="width:'+(v/gm*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
+  '<span style="color:#8a8a8f">Belum ada kasus good CSAT di periode ini</span>';
+ const b=Object.entries(badBpo()).sort((x,y)=>y[1]-x[1]),bm=b.length?b[0][1]:1;
+ $('drvBpo').innerHTML=b.length?b.map(([k,v])=>'<div class="dbar"><div class="l">'+k+
+  '</div><div class="b"><i style="width:'+(v/bm*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
+  '<span style="color:#8a8a8f">Belum ada data</span>';
+}
+          
 /* ---------- event ---------- */
 document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
  e.preventDefault();
