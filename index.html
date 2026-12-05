@@ -507,7 +507,7 @@ function badL3(){const m={},seen={};
 function dsat(){const d=badL3(),g={};
  RAW.forEach(a=>(a.goodCases||[]).filter(x=>inR(x.week)).forEach(x=>{
   if(x.summary){const s=x.summary.slice(0,80);g[s]=(g[s]||0)+1;}}));
- const top=Object.entries(d).sort((x,y)=>y[1]-x[1]).slice(0,12),mx=top.length?top[0][1]:1;
+const top=Object.entries(d).sort((x,y)=>y[1]-x[1]),mx=top.length?top[0][1]:1;
  $('drv').innerHTML=top.length?top.map(([k,v])=>'<div class="dbar"><div class="l" title="'+k+'">'+k+
   '</div><div class="b"><i style="width:'+(v/mx*100)+'%"></i></div><div class="v">'+v+'</div></div>').join(''):
   '<span style="color:#8a8a8f">Belum ada kasus bad CSAT di periode ini</span>';
