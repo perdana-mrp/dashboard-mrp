@@ -541,4 +541,25 @@ function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
   K(a)==null?'':K(a).toFixed(2)].join(',')).join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  const t=document.createElement('a');t.href=u;t.download='ranking-mrp.csv';t.click();}
-</script></body></html>
+<script>
+/* --- Info terakhir upload data --- */
+(function(){
+  var host=document.querySelector('.hd .acts');
+  if(!host)return;
+  var el=document.createElement('span');
+  el.className='pill';
+  el.style.cssText='background:#fff4e5;color:#b25b00';
+  el.textContent='⏳ memuat…';
+  host.insertBefore(el,host.firstChild);
+  fetch('data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.updated){el.textContent='⚠️ data: —';return;}
+    var parts=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',
+      year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta',
+      hour12:false}).formatToParts(new Date(d.updated));
+    var g=function(t){for(var i=0;i<parts.length;i++){if(parts[i].type===t)return parts[i].value;}return '';};
+    el.textContent='🔄 Terakhir upload '+g('day')+' '+g('month')+' '+g('year')+
+      ', '+g('hour')+'.'+g('minute')+' WIB';
+  }).catch(function(){el.textContent='⚠️ data gagal dimuat';});
+})();
+</script>
+</body></html>
