@@ -257,6 +257,14 @@ const yrOf=w=>String(w||'').slice(0,4);
 const md=(a,b)=>{if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
  return l.indexOf(s)>=0&&(l.length-s.length)<=4;};
 
+   background:${PIP_CO[lv]}">${PIP_LV[lv]}</span>`;
+}
+
+ let _pipCache=null,_pipKey=null;
+function pipOf(email){
+  if(_pipKey!==RAW){ _pipKey=RAW; _pipCache=computePIP(RAW); }
+  return (_pipCache[email]||{}).status;
+}
 /* ---------- daftar minggu ---------- */
 const yearWeeks=()=>{const a=[];for(let i=1;i<=53;i++)a.push('W'+String(i).padStart(2,'0'));return a;};
 function allWeeks(){const s=new Set();
