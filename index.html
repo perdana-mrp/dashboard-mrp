@@ -291,7 +291,7 @@ function setPreset(n){
  if(!A.length){RNG={f:YR+'-W01',t:YR+'-W53'};}
  else{RNG.t=A[A.length-1];RNG.f=A[Math.max(0,A.length-n)];}
  renderRange();}
-function refresh(){sum();rank();heat();coach();dsat();amb();}
+function refresh(){[['Ringkasan',sum],['Ranking',rank],['Heatmap',heat],['Coaching',coach],['CSAT',dsat],['AMB',amb]].forEach(([n,f])=>{try{f();}catch(e){console.error('GAGAL di '+n,e);$('srci').textContent='Gagal render: '+n+' — '+e.message;}});}
 
 /* ============ TOOLTIP ============ */
 function tip(e,html){
