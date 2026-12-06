@@ -146,6 +146,16 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
    </div>
    <div style="overflow-x:auto"><table><thead id="rkHead"></thead><tbody id="rows"></tbody></table></div>
   </div>
+
+  <div class="pn"><h2>Top Score CSAT 2 digit</h2>
+   <div class="sub">Jumlah minggu dengan good CSAT ≥10 · ikut periode terpilih</div>
+   <div style="overflow-x:auto"><table><thead><tr>
+    <th style="text-align:left">#</th><th style="text-align:left">Agent</th>
+    <th style="text-align:left">Minggu 2 digit</th><th style="text-align:left">Total Good</th>
+    <th style="text-align:left">Rata²/mgg</th>
+   </tr></thead><tbody id="gdBody"></tbody></table></div>
+  </div>
+  
  </section>
 
  <section class="view" id="v-amb">
@@ -542,7 +552,7 @@ function amb(){
  $('ambBody').innerHTML=[...RAW].sort((x,y)=>String(((y.ambHist||[])[0]||{}).period||'')
   .localeCompare(String(((x.ambHist||[])[0]||{}).period||''))).map(a=>{const m={};
   (a.ambHist||[]).forEach(x=>m[x.period]=x);
-return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#fff">'+a.name+pipBadge(pipOf(a.email))+'</b><div style="font-size:9px;color:#8A8AA8">'+
+return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#fff">'+a.name+pipBadge(pipOf(a.email))+'<div style="font-size:9px;color:#8A8AA8">'+
    (a.batch?'Batch '+a.batch:'')+'</div></td>'+
   cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
  const pt=k=>{const s=String(x[k]||'');
@@ -611,7 +621,27 @@ function heat(){const ws=activeWeeks();
    if(v==null)return '<td class="hn">·</td>';
    const c=v>=T.CSAT?'h1':v>=86?'h2':'h3';
    return '<td class="'+c+'">'+v.toFixed(2)+'%</td>';}).join('')+'</tr>').join('')||
-  '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';}
+  '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';
+ csDouble();}
+ 
+ function csDouble(){
+ const ws=activeWeeks();
+ const R=RAW.map(a=>{
+  const h=a.histCsat||[];
+  const inW=ws.map(w=>h.find(x=>x.w===w)).filter(x=>x&&x.good!=null);
+  const two=inW.filter(x=>x.good>=10).length;
+  const tot=inW.reduce((s,x)=>s+(x.good||0),0);
+  return{name:a.name,two,tot,n:inW.length,avg:inW.length?tot/inW.length:0};
+ }).filter(r=>r.n>0).sort((x,y)=>y.two-x.two||y.tot-x.tot);
+ $('gdBody').innerHTML=R.length?R.map((r,i)=>{
+  const p=r.n?r.two/r.n:0,c=p>=0.75?'#16a34a':p>=0.4?'#d97706':'#ee4d2d';
+  return '<tr><td style="color:#8a8a8f">'+(i+1)+'</td>'+
+   '<td><b>'+r.name+'</b></td>'+
+   '<td style="color:'+c+';font-weight:700">'+r.two+' / '+r.n+' mgg</td>'+
+   '<td style="font-weight:600">'+r.tot+'</td>'+
+   '<td>'+(Math.round(r.avg*10)/10)+'</td></tr>';
+ }).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';
+}
 
 function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coachQa(a).pri);
  $('coachCsat').innerHTML=cs.length?cs.map(a=>{const c=coachCsat(a);
@@ -670,7 +700,7 @@ $('wt').onchange=()=>{const v=$('wt').value;if(!v)return;PRESET=false;RNG.t=v;
  refresh();};
 $('ambBw').onchange=()=>{AMB_SEL=$('ambBw').value;amb();};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
-
+ document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');MODE=b.dataset.m;rank();});
 function dl(){const K={qa:avgQA,csat:avgCS,handle:properPct}[MODE];
  const L=[...RAW].sort((x,y)=>(K(y)||0)-(K(x)||0));
