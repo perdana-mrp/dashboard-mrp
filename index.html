@@ -117,6 +117,11 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
  <div class="hd">
  <h1>Dashboard tim MRP</h1>
  <p class="sub">Target CSAT ≥ 89% · Target QA ≥ 95% · AMB grade A–D + status PIP</p>
+ <div class="acts">
+  <span class="pill" id="live">● Live</span>
+  <button class="btn" onclick="load()">Muat ulang</button>
+  <button class="btn red" onclick="dl()">Unduh ranking</button>
+ </div>
 </div>
 
  <div class="filt">
@@ -337,7 +342,7 @@ async function load(){
   let M=ALL.filter(a=>[norm(a.name),norm(a.email)].filter(Boolean).some(x=>RKEYS.indexOf(x)>=0));
   if(!M.length)M=ALL.filter(a=>{const n=norm(a.name);return n&&RKEYS.some(k=>md(n,k));});
   RAW=M;
-const lv=$('live');if(lv)lv.textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});  $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
+const lv=$('live');if(lv)lv.textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
   $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
    ' · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
   const AW=allWeeks();
