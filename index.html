@@ -544,15 +544,15 @@ function amb(){
   (a.ambHist||[]).forEach(x=>m[x.period]=x);
 return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#fff">'+a.name+pipBadge(pipOf(a.email))+'</b><div style="font-size:9px;color:#8A8AA8">'+
    (a.batch?'Batch '+a.batch:'')+'</div></td>'+
-   cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
-   const pt=k=>{const q=x[k];if(q==null)return '—';
-    const n=Math.abs(q)<=5?q*100:q;return (Math.round(n*100)/100)+'%';};
-   return '<td class="tip g'+(x.grade||'x')+'" data-t="'+per(p)+' · '+x.grade+
-    '\nTotal Score : '+pt('score')+'\nBobot Prod  : '+pt('prod')+
-    '\nBobot CSAT  : '+pt('csat')+'\nBobot QA    : '+pt('qa')+'">'+x.grade+'</td>';}).join('')+
-
-   '<td>'+(a.pip?'<span class="bd '+(/remind/i.test(a.pip)?'wn':'no')+'">'+a.pip+'</span>':
-    '<span style="color:#8a8a8f">Tidak ada PIP</span>')+'</td></tr>';}).join('');
+  cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
+ const pt=k=>{const s=String(x[k]||'');
+  const n=parseFloat(s.replace('%','').replace(',','.'));
+  if(!isFinite(n))return '—';
+  const v=(s.indexOf('%')>=0||Math.abs(n)>5)?n:n*100;
+  return (Math.round(v*100)/100)+'%';};
+ return '<td class="tip g'+(x.grade||'x')+'" data-t="'+per(p)+' · '+x.grade+
+  '\nTotal Score : '+pt('score')+'\nBobot Prod  : '+pt('prod')+
+  '\nBobot CSAT  : '+pt('csat')+'\nBobot QA    : '+pt('qa')+'">'+x.grade+'</td>';}).join('')+
 renderPIP();}
 
 function renderPIP(){
