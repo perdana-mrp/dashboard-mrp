@@ -337,12 +337,11 @@ async function load(){
   let M=ALL.filter(a=>[norm(a.name),norm(a.email)].filter(Boolean).some(x=>RKEYS.indexOf(x)>=0));
   if(!M.length)M=ALL.filter(a=>{const n=norm(a.name);return n&&RKEYS.some(k=>md(n,k));});
   RAW=M;
-  $('live').textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const lv=$('live');if(lv)lv.textContent='● Live · '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});  $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
   $('srci').innerHTML=(RAW.length?RAW.length+' agent':(ALL.length+' agent (roster tidak cocok!)'))+
    ' · '+new Date(d.updated).toLocaleDateString('id-ID',{dateStyle:'medium'});
   const AW=allWeeks();
-  YR=AW.length?yrOf(AW[AW.length-1]):'2026';
-  if(_first){renderYears();setPreset(1);_first=false;}
+  if(_first){YR=AW.length?yrOf(AW[AW.length-1]):'2026';renderYears();setPreset(1);_first=false;}
   else{renderYears();renderRange();}
   refresh();
  }catch(e){$('srci').textContent='Gagal memuat data.json';}
