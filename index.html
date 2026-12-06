@@ -613,14 +613,15 @@ function heat(){const ws=activeWeeks();
   ws.map(w=>'<th>'+wkShort(w)+'</th>').join('');
  const L=[...RAW].filter(a=>a.csat!=null||(a.histCsat||[]).length)
   .sort((x,y)=>(avgCS(y)||0)-(avgCS(x)||0));
- $('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
-  ws.map(w=>{let v=null;
+$('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
+  ws.map(w=>{let v=null,g=null,b=null;
    const x=(a.histCsat||[]).find(y=>y.w===w);
-   if(x&&x.pct!=null)v=x.pct;
+   if(x&&x.pct!=null){v=x.pct;g=x.good;b=x.bad;}
    else if(!(a.histCsat||[]).length&&w===ws[ws.length-1])v=a.csat;
    if(v==null)return '<td class="hn">·</td>';
    const c=v>=T.CSAT?'h1':v>=86?'h2':'h3';
-   return '<td class="'+c+'">'+v.toFixed(2)+'%</td>';}).join('')+'</tr>').join('')||
+   const gs=(g==null?'—':g),bs=(b==null?'—':b);
+   return '<td class="tip '+c+'" data-t="'+wkShort(w)+' · CSAT '+v.toFixed(2)+'%\nGood : '+gs+'\nBad : '+bs+'">'+v.toFixed(2)+'%</td>';}).join('')+'</tr>').join('')||
   '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';
  csDouble();}
  
