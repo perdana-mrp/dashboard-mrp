@@ -610,7 +610,7 @@ function heat(){const ws=activeWeeks();
    else if(!(a.histCsat||[]).length&&w===ws[ws.length-1])v=a.csat;
    if(v==null)return '<td class="hn">·</td>';
    const c=v>=T.CSAT?'h1':v>=86?'h2':'h3';
-   return '<td class="'+c+'">'+v.toFixed(2)+'</td>';}).join('')+'</tr>').join('')||
+   return '<td class="'+c+'">'+v.toFixed(2)+'%</td>';}).join('')+'</tr>').join('')||
   '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';}
 
 function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coachQa(a).pri);
