@@ -552,7 +552,9 @@ return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#f
   return (Math.round(v*100)/100)+'%';};
  return '<td class="tip g'+(x.grade||'x')+'" data-t="'+per(p)+' · '+x.grade+
   '\nTotal Score : '+pt('score')+'\nBobot Prod  : '+pt('prod')+
-  '\nBobot CSAT  : '+pt('csat')+'\nBobot QA    : '+pt('qa')+'">'+x.grade+'</td>';}).join('')+
+ '\nBobot CSAT  : '+pt('csat')+'\nBobot QA    : '+pt('qa')+'">'+x.grade+'</td>';}).join('')+
+  '</tr>';}).join('');
+renderPIP();}
 renderPIP();}
 
 function renderPIP(){
