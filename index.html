@@ -84,6 +84,24 @@ padding:8px 11px;font-size:10.5px;line-height:1.75;pointer-events:none;white-spa
 box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #mtt b{font-size:10.5px;display:block;margin-bottom:2px}
 #mtt .mg{color:#4ade80}#mtt .mr{color:#f87171}#mtt .mm{color:#9ca3af}
+ @media(max-width:820px){
+ .app{flex-direction:column!important}
+ .side{flex:none!important;width:auto!important;height:auto!important;
+  position:static!important;padding:10px 12px}
+ .logo{margin-bottom:10px}
+ .nav{display:flex!important;overflow-x:auto;gap:6px;padding-bottom:2px}
+ .nav a{white-space:nowrap;margin-bottom:0!important;border-left:0!important;
+  border-bottom:2px solid transparent;font-size:11px;padding:7px 9px}
+ .nav a.on{border-bottom-color:var(--red)}
+ .src{display:none}
+ main{padding:12px!important}
+ .g2{grid-template-columns:1fr!important}
+ .cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}
+ h1{font-size:15px}
+ .filt{gap:5px}
+ select,.fg button{font-size:10.5px}
+ table{font-size:10px}
+}
 </style></head><body><div class="app">
 <aside class="side">
  <div class="logo"><div class="lg">M</div><div><b>Dashboard MRP</b><span>L1 CCS · CSAT, QA &amp; AMB</span></div></div>
