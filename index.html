@@ -527,14 +527,14 @@ function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
  if(sel&&sel.dataset.p!==allP.join(',')){sel.dataset.p=allP.join(',');
   sel.innerHTML='<option value="">Semua biweekly</option>'+allP.slice().reverse()
    .map(p=>'<option value="'+p+'"'+(p===AMB_SEL?' selected':'')+'>'+per(p)+'</option>').join('');}
- const cs=AMB_SEL?allP.filter(p=>p===AMB_SEL):allP;
+ const cs=(AMB_SEL?allP.filter(p=>p===AMB_SEL):allP).slice().reverse();
 
- $('ambHead').innerHTML='<th style="text-align:left">Agent</th>'+
+ $('ambHead').innerHTML='<th style="text-align:left;position:sticky;left:0;z-index:3;background:#fff">Agent</th>'+
   cs.map(p=>'<th>'+per(p).slice(2)+'</th>').join('')+'<th>Status PIP</th>';
  $('ambBody').innerHTML=[...RAW].sort((x,y)=>String(((y.ambHist||[])[0]||{}).period||'')
   .localeCompare(String(((x.ambHist||[])[0]||{}).period||''))).map(a=>{const m={};
   (a.ambHist||[]).forEach(x=>m[x.period]=x);
-   return '<tr><td class="ag">'+a.name+pipBadge(pipOf(a.email))+'</b><div style="font-size:9px;color:#8A8AA8">'+
+return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#fff">'+a.name+pipBadge(pipOf(a.email))+'</b><div style="font-size:9px;color:#8A8AA8">'+
    (a.batch?'Batch '+a.batch:'')+'</div></td>'+
    cs.map(p=>{const x=m[p];if(!x)return '<td class="hn">·</td>';
     return '<td class="tip g'+(x.grade||'x')+'" data-t="'+per(p)+' · '+x.grade+
