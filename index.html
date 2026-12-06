@@ -10,7 +10,7 @@ body{background:var(--bg);color:var(--tx);font:13px/1.5 -apple-system,'Segoe UI'
 .side{width:178px;background:var(--side);color:#e6e6e8;flex:0 0 178px;padding:14px 10px;
 display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .logo{display:flex;gap:9px;align-items:center;margin-bottom:20px;padding:0 4px}
-.lg{width:30px;height:30px;border-radius:8px;background:var(--red);color:#fff;
+.lg{width:30px;height:30px;border-radius:8px;background:var(--red);object-fit:cover;display:block}
 display:grid;place-items:center;font-weight:800;font-size:15px}
 .logo b{font-size:13px;display:block;line-height:1.2}.logo span{font-size:9px;color:#8a8a8f}
 .nav a{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:8px;
@@ -104,7 +104,7 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
 }
 </style></head><body><div class="app">
 <aside class="side">
- <div class="logo"><div class="lg">M</div><div><b>Dashboard MRP</b><span>L1 CCS · CSAT, QA &amp; AMB</span></div></div>
+ <div class="logo"><img class="lg" src="logo.png" alt=""><div><b>Dashboard MRP</b><span>CSAT, QA &amp; AMB</span></div></div>
  <nav class="nav" id="nav">
   <a href="#ringkasan" class="on">▦ Ringkasan</a>
   <a href="#ranking">≡ Ranking agent</a>
