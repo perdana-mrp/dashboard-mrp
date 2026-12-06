@@ -515,12 +515,20 @@ function rank(){
    '<td>'+(need?'<span class="bd no">Ya</span>':'<span class="bd ok">Tidak</span>')+'</td></tr>';
  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';}
 
-function amb(){const cnt={A:0,B:0,C:0,D:0};let rem=0,pip=0;
- RAW.forEach(a=>{if(cnt[a.ambGrade]!=null)cnt[a.ambGrade]++;
-  if(/remind/i.test(a.pip||''))rem++;else if(/pip/i.test(a.pip||''))pip++;});
+function amb(){
+ const cnt={A:0,B:0,C:0,D:0};
+ RAW.forEach(a=>(a.ambHist||[]).forEach(x=>{
+  if(!AMB_SEL||x.period===AMB_SEL){if(cnt[x.grade]!=null)cnt[x.grade]++;}
+ }));
+ let rem=0,pip=0;
+ RAW.forEach(a=>{if(/remind/i.test(a.pip||''))rem++;else if(/pip/i.test(a.pip||''))pip++;});
+ const CL={A:'#16a34a',B:'#2563eb',C:'#eab308',D:'#ec4899',
+  'PIP berjalan':'#f97316',Remind:'#f97316'};
  $('gradeCards').innerHTML=[['A',cnt.A],['B',cnt.B],['C',cnt.C],['D',cnt.D],
   ['PIP berjalan',pip],['Remind',rem]].map(([k,v])=>
-  '<div class="c" style="text-align:center"><div class="v">'+v+'</div><div class="k">'+k+'</div></div>').join('');
+  '<div class="c" style="text-align:center;background:'+CL[k]+'14">'+
+  '<div class="v" style="color:'+CL[k]+'">'+v+'</div><div class="k">'+k+'</div></div>').join('');
+ 
  const cols=new Set();RAW.forEach(a=>(a.ambHist||[]).forEach(x=>cols.add(x.period)));
  const allP=[...cols].sort();
  const sel=$('ambBw');
