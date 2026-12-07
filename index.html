@@ -458,16 +458,26 @@ function trend(host,pts,labels,opt){
 function sum(){
  const wq=RAW.filter(a=>avgQA(a)!=null),wc=RAW.filter(a=>avgCS(a)!=null);
  const avg=(A,f)=>A.length?A.reduce((s,a)=>s+f(a),0)/A.length:null;
- const cq=avg(wq,avgQA),cc=avg(wc,avgCS);
- const bad=RAW.reduce((s,a)=>s+(badCS(a)||0),0);
- const good=RAW.reduce((s,a)=>s+(goodCS(a)||0),0);
- const surv=bad+good;
+ const cq=avg(wq,avgQA);
+
+ // CSAT tim = total good / total survei (dipool), bukan rata-rata persen per agent
+ let good=0,bad=0;
+ RAW.forEach(a=>(a.histCsat||[]).filter(x=>inR(x.w))
+   .forEach(x=>{good+=x.good||0;bad+=x.bad||0;}));
+ const surv=good+bad;
+ const cc=surv?good/surv*100:null;
+
  $('cards').innerHTML=[
   ['CSAT tim',fp(cc),cc!=null&&cc<T.CSAT?'dn':'up','Gap target: '+fp(cc==null?null:cc-T.CSAT),true],
   ['Rata-rata QA',cq==null?'—':cq.toFixed(1),cq!=null&&cq<T.QA?'dn':'up',
    wq.filter(a=>avgQA(a)>=T.QA).length+' / '+wq.length+' achieve',false],
-  ['Survei bad (DSAT)',bad,'dn',(surv?Math.round(bad/surv*1000)/10:0)+'% dari seluruh survei',false],
-  ['Agent on target CSAT',wc.filter(a=>avgCS(a)>=T.CSAT).length+' / '+wc.length,'up','CSAT ≥ 89%',false]
+['Survei CSAT',
+ '<span style="color:#16a34a">'+good+'</span><span style="color:#8a8a8f;font-size:15px"> / </span>'+
+ '<span style="color:#ee4d2d">'+bad+'</span>',
+ '',
+ 'Good / Bad · total '+surv+' survei · '+(surv?Math.round(bad/surv*1000)/10:0)+'% bad',
+ false], 
+ ['Agent on target CSAT',wc.filter(a=>avgCS(a)>=T.CSAT).length+' / '+wc.length,'up','CSAT ≥ 89%',false]
  ].map(([k,v,cl,s,hl])=>'<div class="c'+(hl?' hl':'')+'"><div class="k">'+k+
   '</div><div class="v '+cl+'">'+v+'</div><div class="s">'+s+'</div></div>').join('');
 
