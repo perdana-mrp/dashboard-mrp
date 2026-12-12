@@ -565,8 +565,9 @@ function rank(){
   }).join('')||'<tr><td colspan="6" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada agent</td></tr>';
   return;}
 
- L.sort((x,y)=>{const a=avgCS(x),b=avgCS(y);
-  if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return b-a;});
+L.sort((x,y)=>{const a=goodCS(x),b=goodCS(y);
+ if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;
+ if(b!==a)return b-a;return (badCS(x)||0)-(badCS(y)||0);});
  $('rkHead').innerHTML='<tr><th>#</th><th>Agent</th><th>Good CSAT</th><th>Bad CSAT</th>'+
   '<th>Rata² CSAT</th><th>Status</th><th>Perlu coaching</th></tr>';
  $('rows').innerHTML=L.map((a,i)=>{
