@@ -544,7 +544,7 @@ function rank(){
    '<td style="color:#ee4d2d;font-weight:600">'+np+'</td>'+
    '<td><span class="bar"><i style="width:'+(pct||0)+'%;background:'+col+'"></i></span>'+
     '<b style="color:'+col+'">'+(pct==null?'—':pct.toFixed(1)+'%')+'</b></td>'+
-   '<td>'+(pct!=null&&pct<30?'<span class="bd no">Coaching handle</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';
+    '<td>'+(pct!=null&&pct<=50?'<span class="bd no">Coaching handle</span>':'<span style="color:#8a8a8f">—</span>')+'</td></tr>';
   }).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#8a8a8f">Tidak ada data</td></tr>';
   return;}
 
