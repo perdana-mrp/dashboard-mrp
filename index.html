@@ -222,6 +222,10 @@ box-shadow:0 8px 24px rgba(0,0,0,.4)}
    <div class="sub">Hijau ≥89% · Kuning 86–88,99% · Merah &lt;86% · ikut periode terpilih</div>
    <div style="overflow-x:auto"><table class="hm"><thead><tr id="csHead"></tr></thead><tbody id="csBody"></tbody></table></div>
   </div>
+  <div class="pn" style="margin-top:12px"><h2>Heatmap QA agent × minggu</h2>
+ <div class="sub">Hijau ≥95 · Kuning 92–94,99 · Merah &lt;92 · ikut periode terpilih</div>
+ <div style="overflow-x:auto"><table class="hm"><thead><tr id="qaHead"></tr></thead><tbody id="qaBody"></tbody></table></div>
+</div>
  </section>
 
  <section class="view" id="v-coaching">
@@ -675,7 +679,7 @@ $('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
    const gs=(g==null?'—':g),bs=(b==null?'—':b);
    return '<td class="tip '+c+'" data-t="'+wkShort(w)+' · CSAT '+v.toFixed(2)+'%\nGood : '+gs+'\nBad : '+bs+'">'+v.toFixed(2)+'%</td>';}).join('')+'</tr>').join('')||
   '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';
- csDouble();}
+csDouble();heatQa();}
  
  function csDouble(){
  const ws=activeWeeks();
@@ -695,6 +699,23 @@ $('csBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
    '<td>'+(Math.round(r.avg*10)/10)+'</td></tr>';
  }).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data pada periode ini</td></tr>';
 }
+
+ function heatQa(){const ws=activeWeeks();
+ $('qaHead').innerHTML='<th style="text-align:left">Agent</th>'+
+  ws.map(w=>'<th>'+wkShort(w)+'</th>').join('');
+ const L=[...RAW].filter(a=>(a.histQa||[]).length)
+  .sort((x,y)=>(avgQA(y)||0)-(avgQA(x)||0));
+ $('qaBody').innerHTML=L.map(a=>'<tr><td class="ag2"><b>'+a.name+'</b></td>'+
+  ws.map(w=>{const x=(a.histQa||[]).find(y=>y.w===w);
+   if(!x||x.v==null)return '<td class="hn">·</td>';
+   const v=x.v;
+   const c=v>=T.QA?'h1':v>=92?'h2':'h3';
+   return '<td class="tip '+c+'" data-t="'+wkShort(w)+' · QA '+v.toFixed(1)+
+    '\n'+(v>=T.QA?'● On target':'● Off target')+
+    '\nSampling : '+(x.n||'—')+'">'+v.toFixed(1)+'</td>';}).join('')+'</tr>').join('')||
+  '<tr><td colspan="'+(ws.length+1)+'" style="text-align:center;padding:20px;color:#8a8a8f">Belum ada data QA pada periode ini</td></tr>';
+}
+
 
 function coach(){const cs=RAW.filter(a=>coachCsat(a).pri),qa=RAW.filter(a=>coachQa(a).pri);
  $('coachCsat').innerHTML=cs.length?cs.map(a=>{const c=coachCsat(a);
