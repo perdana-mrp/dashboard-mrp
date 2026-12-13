@@ -607,10 +607,10 @@ function amb(){
  $('ambHead').innerHTML='<th style="text-align:left;position:sticky;left:0;z-index:3;background:#fff">Agent</th>'+
   cs.map(p=>'<th>'+per(p).slice(2)+'</th>').join('')+'<th>Status PIP</th>';
 $('ambBody').innerHTML=[...RAW].sort((x,y)=>{
-  const a=String(x.batch||''),b=String(y.batch||'');
-  if(!a&&!b)return 0;if(!a)return 1;if(!b)return -1;
-  return a.localeCompare(b,'id',{numeric:true});
- }).map(a=>{const m={};
+  const pv=s=>String(s||'').split('.').reduce((t,n)=>t*100+(parseInt(n,10)||0),0);
+  const a=x.batch?pv(x.batch):Infinity,b=y.batch?pv(y.batch):Infinity;
+  return a-b;
+}).map(a=>{const m={};
   (a.ambHist||[]).forEach(x=>m[x.period]=x);
 return '<tr><td class="ag" style="position:sticky;left:0;z-index:2;background:#fff">'+a.name+pipBadge(pipOf(a.email))+'<div style="font-size:9px;color:#8A8AA8">'+
    (a.batch?'Batch '+a.batch:'')+'</div></td>'+
