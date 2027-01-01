@@ -121,6 +121,34 @@ main{container-type:inline-size}
 main:has(#v-ranking:not(.on)) .rank-info{display:none}
 @container (max-width:850px){.crew{flex-direction:column-reverse}.poster{width:min(100%,510px);margin:0}.crew-info{width:100%;padding:14px}.crew h1{font-size:18px}.crew .fg button{padding:7px 8px}.crew select,.crew .btn{min-height:32px}}
 @container (max-width:480px){.crew .filt{display:grid;grid-template-columns:1fr auto 1fr}.crew #per{grid-column:2/4}.crew .fg button{flex:1;padding:7px 4px}.crew #mode{width:100%}.crew select{min-width:0;width:100%}.crew-info{padding:12px}}
+
+/* Aksen MRP: tidak mengubah foto maupun lapisan latar header */
+:root{--wine:#420F1B;--ruby:#B51F32;--coral:#FF764B}
+.side{--side:var(--wine);--sd2:#621928;--red:var(--coral);color:white}
+.side .logo span,.side .src{color:#f3cfc8}.side .src b{color:white}
+.side .nav a{color:#ffeae5}.side .nav a.on{background:var(--ruby);color:white;font-weight:600}
+.side .nav a:focus-visible{outline:2px solid var(--coral)}
+.crew .btn.red,.crew .fg button.on{background:var(--ruby);border-color:var(--ruby);color:white}
+.crew .btn:not(.red),.crew .fg button:not(.on){color:var(--wine)}
+.crew .fg button.on{box-shadow:inset 0 -2px var(--coral)}
+.crew .btn.red:hover,.crew .fg button.on:hover{background:var(--wine)}
+.crew .btn:not(.red):hover,.crew .fg button:not(.on):hover{background:#ffe5dc}
+.view{--red:var(--ruby);--mu:#68626a;--gr:#117343;--am:#925109;--ln:#ebe1e1}
+.view .pn h2,.view .c .k,.view .ag b{color:var(--wine)}
+.view .c.hl{border-color:var(--coral);box-shadow:inset 0 3px var(--coral)}
+.view table{font-variant-numeric:tabular-nums}
+.view thead th{background:var(--wine);color:white;border-bottom:2px solid var(--coral);letter-spacing:.35px}
+.view table:not(.hm) th{padding-block:10px}
+.view table:not(.hm) th:first-child{border-radius:6px 0 0 0}
+.view table:not(.hm) th:last-child{border-radius:0 6px 0 0}
+.view table:not(.hm) tbody tr:nth-child(even){background:#fff9f7}
+.view table:not(.hm) tbody tr:hover td{background:#ffece5}
+.view table:not(.hm) tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--coral)}
+.view .bd.no,.view .gD{background:#ffe6e4;color:#a3162b}
+.view .bd.wn{background:#ffeadc;color:#90390e}.view .bd.ok{background:#e5f6ee;color:#12633c}
+.view .bd.gx{color:#665e63}.view .case{border-color:var(--coral);background:#fff7f3}
+.view .dbar .b,.view .bar{background:#f5e8e5}.view .dbar .b i{background:var(--ruby);box-shadow:inset -3px 0 var(--coral)}
+.view .chip{background:#fff1ec}.view select:focus-visible{outline:2px solid var(--ruby)}
 </style></head>
  <body>
   <div id="gate" style="position:fixed;inset:0;background:#0E0E18;display:grid;place-items:center;z-index:9999">
